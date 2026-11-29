@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECON 104 &mdash; Lecture 22: Monetary Policy, Continued</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --blue:#002060;
+    --blue-dark:#001744;
+    --gold:#e8b74d;
+    --gold-light:#f6d98a;
+    --cream:#faf7f1;
+    --ink:#1c2321;
+    --sub:#5b6560;
+    --line:#e2ddd0;
+    --card:#ffffff;
+    --orange:#d9642c;
+    --purple:#6d5ea8;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; height:100%; overflow:hidden;
+    font-family:'EB Garamond',Georgia,serif; color:var(--ink);
+    background:#14181a;
+  }
+  h1,h2,h3{font-family:'EB Garamond',Georgia,serif; margin:0;}
+
+  /* ---------- VIEWPORT / STAGE (16:9 canvas) ---------- */
+  #viewport{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#14181a;}
+  #stage{
+    position:relative; width:1280px; height:720px; flex:none;
+    transform-origin:center center;
+    background:var(--cream);
+    border-radius:8px; overflow:hidden;
+    box-shadow:0 40px 100px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .slide{
+    position:absolute; inset:0; width:1280px; height:720px;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    padding:46px 66px 44px;
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .45s ease;
+  }
+  .slide.active{opacity:1; visibility:visible; pointer-events:auto;}
+  .slide-inner{width:100%; max-width:1148px; transform-origin:center center;}
+
+  .kicker{
+    text-transform:uppercase; letter-spacing:.12em; font-size:16px; font-weight:700;
+    color:var(--blue); margin-bottom:10px; display:flex; align-items:center; gap:9px;
+  }
+  .kicker::before{content:""; width:24px; height:3px; background:var(--gold); display:inline-block; flex:none;}
+  h2.title{font-size:36px; line-height:1.22; color:var(--blue-dark); font-weight:700;}
+  p.lede{font-size:25px; line-height:1.5; color:var(--sub); margin:10px 0 0;}
+  .footer-tag{
+    position:absolute; bottom:18px; left:66px;
+    font-size:11.5px; letter-spacing:.07em; text-transform:uppercase; color:#9aa39c; font-weight:600;
+  }
+  .slide-num{
+    position:absolute; bottom:18px; right:66px;
+    font-size:11.5px; color:#9aa39c; font-weight:600; letter-spacing:.05em;
+  }
+
+  /* ---------- HUD (outside stage, fixed to real viewport) ---------- */
+  #progress{position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg,var(--blue),var(--gold)); z-index:90; width:0%; transition:width .25s;}
+  .navbtn{
+    position:fixed; top:50%; transform:translateY(-50%); width:42px; height:42px; border-radius:50%;
+    border:none; background:rgba(20,24,26,.5); color:#fff; font-size:19px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; z-index:85; transition:background .2s;
+  }
+  .navbtn:hover{background:rgba(20,24,26,.82);}
+  #prevBtn{left:16px;}
+  #nextBtn{right:16px;}
+  #fsBtn{position:fixed; top:16px; right:16px; width:38px; height:38px; border-radius:50%;
+    border:none; background:rgba(20,24,26,.5); color:#fff; font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; z-index:85; transition:background .2s;}
+  #fsBtn:hover{background:rgba(20,24,26,.82);}
+  #dots{
+    position:fixed; bottom:14px; left:50%; transform:translateX(-50%); display:flex; gap:7px;
+    z-index:85; background:rgba(20,24,26,.4); padding:7px 11px; border-radius:20px;
+  }
+  #dots button{width:6.5px; height:6.5px; border-radius:50%; border:none; background:rgba(255,255,255,.4); cursor:pointer; padding:0; transition:all .2s;}
+  #dots button.active{background:#fff; transform:scale(1.5);}
+
+  /* ---------- TITLE SLIDE ---------- */
+  #s0{background:linear-gradient(160deg,var(--blue-dark) 0%, var(--blue) 62%, #0b3078 100%); color:#fff;}
+  #s0 .kicker{color:var(--gold-light);}
+  #s0 .kicker::before{background:var(--gold-light);}
+  #s0 h1{font-size:66px; font-weight:800; line-height:1.08;}
+
+  /* ---------- IFRAME CARD ---------- */
+  .chart-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden;
+    box-shadow:0 16px 34px -20px rgba(0,60,42,.28); margin:16px auto 0; max-width:860px;
+  }
+  .chart-card iframe{display:block; width:100%; height:420px; border:0;}
+  .stat-row{display:flex; gap:16px; margin-top:14px;}
+  .stat{background:#fff; border:1px solid var(--line); border-radius:9px; padding:10px 18px; box-shadow:0 8px 18px -14px rgba(0,0,0,.25); flex:1;}
+  .stat .num{font-family:'EB Garamond',Georgia,serif; font-size:24px; font-weight:700; color:var(--blue); line-height:1.1;}
+  .stat .lab{font-size:13px; color:var(--sub); margin-top:2px; font-weight:500;}
+  .stat.gold .num{color:var(--orange);}
+  .caption{margin-top:10px; font-size:15px; color:var(--sub); font-style:italic;}
+
+  /* ---------- TRANSITION SLIDES ---------- */
+  .transition{background:var(--blue-dark); color:#fff;}
+  .transition .kicker{color:var(--gold-light);}
+  .transition .kicker::before{background:var(--gold-light);}
+  .transition h2.title{color:#fff; font-size:38px;}
+  .transition p.lede{color:#cfd7e6; font-size:21px;}
+
+  /* ---------- CHART VISUALS (source images) ---------- */
+  .viz-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px 12px; margin:14px auto 0; width:fit-content; max-width:100%; box-shadow:0 16px 34px -20px rgba(0,0,0,.28); text-align:center;}
+  .viz-card img{display:block; margin:0 auto; border-radius:6px;}
+  .viz-card .src{font-size:14px; color:#a2a89e; margin-top:10px; line-height:1.4; text-align:left;}
+
+  /* ---------- NEWS-HEADLINE CARD (text-only "clipping") ---------- */
+  .headline-card{background:#fff; border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:10px; padding:16px 18px; margin-top:0; width:320px; max-width:100%; box-shadow:0 14px 30px -20px rgba(0,0,0,.28); text-align:left;}
+  .headline-card .hl{font-size:16.5px; font-weight:700; color:var(--blue-dark); line-height:1.4;}
+  .headline-card .src{font-size:13px; color:#a2a89e; margin-top:10px; line-height:1.4;}
+
+  /* ---------- VIDEO ---------- */
+  .video-link{display:block; text-decoration:none; margin:14px auto 0; max-width:660px;}
+  .video-wrap{position:relative; padding-bottom:56.25%; height:0; border-radius:12px; overflow:hidden; box-shadow:0 16px 34px -20px rgba(0,60,42,.3); border:1px solid var(--line); background:#111;}
+  .video-wrap img{position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;}
+  .play-overlay{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transition:transform .2s;}
+  .video-link:hover .play-overlay{transform:scale(1.08);}
+  .video-caption{margin-top:8px; font-size:15px; color:var(--sub); font-weight:600; text-align:center;}
+
+  /* ---------- TIME-PRICE SLIDES (light+paper / food) ---------- */
+  .light-note{margin-top:14px; font-size:16px; color:var(--sub); max-width:960px; line-height:1.55; text-align:center; margin-left:auto; margin-right:auto;}
+  .light-note a{color:var(--blue);}
+
+  /* pictogram: N icons = amount bought per hour of work */
+  .pf-panels{display:flex; gap:18px; margin-top:18px;}
+  .pf-panel{flex:1; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px; box-shadow:0 12px 26px -20px rgba(0,0,0,.25);}
+  .pf-panel h3{font-size:16px; text-transform:uppercase; letter-spacing:.07em; color:var(--blue); margin:0 0 12px; font-weight:700;}
+  .pf-row-wrap{margin-bottom:12px;}
+  .pf-row-wrap:last-child{margin-bottom:0;}
+  .pf-row-label{font-size:16px; color:var(--sub); font-weight:600; margin-bottom:5px; display:flex; justify-content:space-between; gap:10px;}
+  .pf-row-label .val{color:var(--ink); font-weight:700; flex:none;}
+  .pf-row{display:flex; flex-wrap:wrap; gap:3px; align-items:flex-end; min-height:20px;}
+  .pf-more{font-size:14px; color:var(--sub); align-self:center; margin-left:4px;}
+  .pf-icon{position:relative; width:13px; height:19px; flex:none;}
+  .pf-icon .pf-bg, .pf-icon .pf-fg{position:absolute; inset:0;}
+  .pf-icon .pf-fg{overflow:hidden;}
+  .pf-icon .pf-fg > .pf-shape{position:absolute; top:0; left:0; width:13px; height:19px;}
+  .pf-shape.bulb .pf-globe{position:absolute; width:82%; height:62%; border-radius:50%; top:0; left:9%;}
+  .pf-shape.bulb .pf-base{position:absolute; width:38%; height:22%; bottom:0; left:31%; border-radius:2px;}
+  .pf-shape.sheet .pf-body{position:absolute; inset:0; border-radius:2px 6px 2px 2px;}
+  .pf-shape.egg .pf-body{position:absolute; width:78%; height:100%; left:11%; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;}
+  .pf-shape.sack .pf-body{position:absolute; inset:0; border-radius:3px 3px 6px 6px;}
+  .pf-shape.cube .pf-body{position:absolute; width:70%; height:70%; top:15%; left:15%; transform:rotate(45deg);}
+  .pf-bg .pf-shape *{background:var(--line);}
+  .pf-fg .pf-shape *{background:var(--gold);}
+
+  /* ---------- THREE THEMES ---------- */
+  .theme-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:20px;}
+  .theme-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 18px; box-shadow:0 12px 26px -20px rgba(0,0,0,.25);}
+  .theme-card h3{font-size:24px; color:var(--blue-dark); font-weight:700;}
+  .theme-card p{font-size:19px; color:var(--sub); line-height:1.45; margin-top:8px;}
+  .theme-card .n{font-family:'EB Garamond',Georgia,serif; font-size:17px; color:var(--gold); font-weight:700; margin-bottom:6px;}
+  .theme-card .tag{text-transform:uppercase; letter-spacing:.07em; font-size:13px; font-weight:700; color:#9aa39c; margin-top:10px;}
+  .theme-card .headline{font-style:italic; font-size:18px; color:var(--ink); border-left:3px solid var(--line); padding-left:9px; margin:4px 0 2px; line-height:1.42;}
+
+  /* ---------- DEFINITION SLIDE ---------- */
+  .def-box{
+    background:linear-gradient(180deg,#fff, #fbf8f1); border:1px solid var(--line); border-left:5px solid var(--blue);
+    border-radius:9px; padding:22px 26px; margin-top:16px; box-shadow:0 16px 34px -22px rgba(0,0,0,.28);
+  }
+  .def-box .term{font-family:'EB Garamond',Georgia,serif; font-weight:700; font-size:25px; color:var(--blue-dark); margin-bottom:10px;}
+  .def-box p{font-size:25px; line-height:1.6; color:#333; margin:0 0 10px;}
+  .q-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:14px;}
+  .q-card{background:#fff; border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:8px; padding:14px 18px; font-size:25px; color:var(--blue-dark); font-weight:600; line-height:1.42; box-shadow:0 8px 18px -14px rgba(0,0,0,.2);}
+  .q-answer{margin-top:10px; padding-top:9px; border-top:1px dashed var(--line); font-size:19px; font-weight:700; color:var(--orange); line-height:1.4;}
+  .closer{margin-top:14px; font-size:25px; line-height:1.5; color:#333;}
+
+  /* --- generic bullet list --- */
+  ul.bullets{margin:14px 0 0; padding:0; list-style:none;}
+  ul.bullets li{
+    position:relative; padding-left:26px; margin-bottom:15px;
+    font-size:25px; line-height:1.5; color:var(--ink);
+  }
+  ul.bullets li::before{
+    content:""; position:absolute; left:0; top:9px; width:11px; height:11px;
+    border-radius:50%; background:var(--gold); border:2px solid var(--blue);
+  }
+  ul.bullets li b{color:var(--blue-dark);}
+  ul.bullets.tight li{font-size:25px; margin-bottom:12px;}
+
+  /* --- callout strip --- */
+  .callout{
+    background:#fff; border:1px solid var(--line); border-left:4px solid var(--gold);
+    border-radius:8px; padding:14px 18px; font-size:25px; line-height:1.5; color:var(--ink);
+    margin-top:16px;
+  }
+  .callout b{color:var(--blue-dark);}
+
+  /* --- date strip (reused here as a row of price chips) --- */
+  .date-strip{display:flex; gap:12px; margin-top:16px;}
+  .date-chip{
+    flex:1; background:#fff; border:1px solid var(--line); border-radius:9px; padding:11px 15px;
+    box-shadow:0 8px 18px -15px rgba(0,0,0,.3); text-align:center;
+  }
+  .date-chip .d{font-size:26px; font-weight:700; color:var(--blue-dark);}
+  .date-chip .e{font-size:13px; color:var(--sub); text-transform:uppercase; letter-spacing:.06em;
+    font-weight:600; margin-top:2px;}
+  .date-chip.exam{border-left:4px solid var(--orange);}
+
+  /* ================= V4: no kickers, bigger titles ================= */
+  h2.title{font-size:44px; margin-top:4px;}
+  .transition h2.title{font-size:46px;}
+  #s0 h1{font-size:64px;}
+
+  /* ================= V8 REVISIONS ================= */
+  ul.bullets{list-style:disc; padding-left:22px;}
+  ul.bullets li{position:static; padding-left:0;}
+  ul.bullets li::before{content:none; display:none;}
+  ul.bullets li::marker{color:var(--gold); font-size:1.15em;}
+  ul.bullets.tight{padding-left:20px;}
+  ul.bullets ul.bullets{margin-top:8px;}
+  ol.bullets{list-style:decimal; padding-left:26px; margin:14px 0 0;}
+  ol.bullets li{margin-bottom:15px; font-size:25px; line-height:1.5; color:var(--ink);}
+  ol.bullets li::marker{color:var(--blue-dark); font-weight:700;}
+  ol.bullets li b{color:var(--blue-dark);}
+
+  /* ================= LECTURE 1 COMPONENTS ================= */
+  .split-media{display:flex; gap:34px; align-items:center; margin-top:14px;}
+  .split-media .col-text{flex:none; width:460px;}
+  .split-media .col-photo{flex:1; display:flex; justify-content:center;}
+  .split-media .col-photo .viz-card{margin-top:0;}
+
+  .step{opacity:0; transition:opacity .35s ease;}
+  .step.shown{opacity:1;}
+
+  /* ================= LECTURE 4 COMPONENTS ================= */
+  .curve-card{
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px;
+    margin:14px auto 0; width:fit-content; max-width:100%;
+    box-shadow:0 16px 34px -20px rgba(0,0,0,.28);
+  }
+  .curve-card svg{display:block;}
+  .curve-hint{margin-top:8px; font-size:14px; color:var(--sub); text-align:center; font-style:italic;}
+
+  .curve-grid{display:flex; gap:20px; margin-top:14px; justify-content:center;}
+  .curve-grid .curve-card{margin-top:0;}
+  .curve-grid-label{text-align:center; font-size:16px; font-weight:700; color:var(--blue-dark); margin-bottom:8px;}
+
+  /* ================= LECTURE 7 REVIEW SLIDE (4-up shift recap) ================= */
+  .shift-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:6px 28px; margin-top:14px;}
+  .shift-cell{text-align:center;}
+  .shift-cell .curve-card{margin:6px auto 0; padding:8px 12px;}
+
+  /* ================= LECTURE 7 PRICE-SIGNAL SLIDE ================= */
+  .signal-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:26px; margin-top:22px;}
+  .signal-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px 26px; box-shadow:0 16px 34px -22px rgba(0,0,0,.28);}
+  .signal-card.up{border-left:6px solid #1a7a4a;}
+  .signal-card.down{border-left:6px solid var(--orange);}
+  .signal-head{font-size:27px; font-weight:700; color:var(--blue-dark); display:flex; align-items:center; gap:9px;}
+  .signal-arrow{font-size:29px; font-weight:800;}
+  .signal-card.up .signal-arrow{color:#1a7a4a;}
+  .signal-card.down .signal-arrow{color:var(--orange);}
+  .signal-cause{margin:10px 0 0; font-size:19px; font-weight:600; color:var(--sub); font-style:italic;}
+  .signal-card ul.bullets{margin-top:14px;}
+  .signal-card ul.bullets li{font-size:22px; margin-bottom:12px;}
+
+  .split-curve{display:flex; gap:34px; align-items:center; margin-top:16px;}
+  .split-curve .col-text{flex:none; width:480px;}
+  .split-curve .col-chart{flex:1; display:flex; justify-content:center;}
+  .split-curve .curve-card{margin-top:0;}
+
+  /* ================= LECTURE 5 COMPONENTS ================= */
+  /* --- interactive poll: price/quantity input form beside a live chart --- */
+  .poll-layout{display:flex; gap:30px; align-items:center; justify-content:center; margin-top:10px;}
+  .poll-form{display:flex; flex-direction:column; gap:9px; background:#fff; border:1px solid var(--line);
+    border-radius:12px; padding:18px 20px; box-shadow:0 16px 34px -20px rgba(0,0,0,.28); flex:none; width:250px;}
+  .poll-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .poll-row label{font-size:18px; color:var(--ink); font-weight:600;}
+  .poll-row input{width:64px; font-size:17px; font-family:'EB Garamond',Georgia,serif; padding:4px 7px;
+    border:1px solid var(--line); border-radius:6px; text-align:right; color:var(--blue-dark);}
+  .poll-btn{margin-top:4px; background:var(--blue); color:#fff; border:none; border-radius:8px;
+    padding:10px 14px; font-size:17px; font-family:'EB Garamond',Georgia,serif; font-weight:700; cursor:pointer;}
+  .poll-btn:hover{background:var(--blue-dark);}
+  .poll-layout .curve-card{margin-top:0;}
+
+  #s0 .rule{width:110px; height:4px; background:var(--gold); margin:22px 0 20px; border-radius:2px;}
+  #s0 .meta{font-size:21px; line-height:1.62; color:#d8dfec;}
+  #s0 .meta b{color:#fff; font-weight:600;}
+
+
+  /* ================= LECTURE 6 COMPONENTS ================= */
+  .data-table{width:100%; max-width:760px; margin:16px auto 0; border-collapse:collapse; background:#fff;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden; box-shadow:0 12px 28px -20px rgba(0,0,0,.3);}
+  .data-table th{background:var(--blue-dark); color:#fff; font-size:13px; letter-spacing:.04em; text-transform:uppercase;
+    padding:11px 14px; font-weight:700; text-align:left; line-height:1.28; vertical-align:top;}
+  .data-table td{padding:12px 14px; font-size:18px; border-top:1px solid var(--line); color:var(--ink);
+    vertical-align:top; line-height:1.38;}
+  .data-table td:first-child{font-weight:700; color:var(--blue-dark);}
+  #s-comp-table .data-table{max-width:1140px;}
+  #s-comp-table .data-table td{font-size:17px;}
+
+  .chart-legend{display:flex; gap:22px; justify-content:center; flex-wrap:wrap; margin-top:10px;
+    font-size:16px; color:var(--sub);}
+  .chart-legend span{display:inline-flex; align-items:center; gap:7px;}
+  .chart-legend i{width:15px; height:15px; border-radius:3px; display:inline-block; flex:none;}
+
+  .eqm-caption{margin-top:12px; font-size:19px; text-align:center; color:var(--blue-dark);
+    font-weight:600; line-height:1.42; max-width:900px; margin-left:auto; margin-right:auto;}
+  .eqm-caption .up{color:#1a7a4a;}
+  .eqm-caption .down{color:var(--orange);}
+
+  .quote-box{background:#fff; border-left:5px solid var(--gold); border-radius:4px 10px 10px 4px;
+    padding:20px 28px; margin:16px 0; box-shadow:0 12px 26px -20px rgba(0,0,0,.3);}
+  .quote-box p{font-size:24px; font-style:italic; line-height:1.48; color:var(--ink); margin:0;}
+  .quote-box .attr{display:block; font-size:17px; font-style:normal; color:var(--sub); margin-top:9px; text-align:right;}
+  .quote-box .hl{color:#b3261e; font-style:normal; font-weight:600;}
+  .quote-box.blue{border-left-color:var(--blue);}
+  .quote-stack{display:flex; flex-direction:column; gap:10px; margin-top:8px;}
+  .quote-box.centered{text-align:center; border-left:none; border-top:5px solid var(--gold); border-radius:10px;}
+  .quote-box.centered p{font-size:28px;}
+
+  .concl-head{margin-bottom:12px; padding-bottom:10px; border-bottom:2px solid var(--line);}
+  .concl-head .t{font-family:'EB Garamond',Georgia,serif; font-size:27px; font-weight:700; color:var(--blue-dark); display:block;}
+  .concl-head .s{display:block; font-size:18px; color:var(--ink); font-weight:500; margin-top:4px;}
+  .concl-grid{align-items:flex-start;}
+  .concl-col{flex:1; max-width:560px;}
+  .concl-row{display:flex; gap:22px; align-items:flex-start; margin-top:4px;}
+  .concl-row ol.bullets{flex:1; margin-top:0;}
+  .concl-row .curve-card{flex:none; margin:0;}
+
+  /* ================= LECTURE 9 COMPONENTS ================= */
+  /* --- colored-term phrase (Introduction slide) --- */
+  .term-a{color:var(--orange); font-weight:700;}
+  .term-b{color:var(--blue); font-weight:700;}
+  .term-c{color:var(--purple); font-weight:700;}
+
+  /* --- stacked definition cards (two .def-box in a column) --- */
+  .def-stack{display:flex; flex-direction:column; gap:14px; margin-top:16px;}
+  .def-stack .def-box{margin-top:0;}
+
+  /* --- worked-calculation card: labeled equation lines --- */
+  .calc-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px 30px;
+    margin:18px auto 0; max-width:840px; box-shadow:0 16px 34px -22px rgba(0,0,0,.28); text-align:left;}
+  .calc-row{margin-bottom:16px;}
+  .calc-row:last-child{margin-bottom:0;}
+  .calc-label{font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--blue); margin-bottom:5px;}
+  .calc-eq{font-size:24px; color:var(--ink); line-height:1.4;}
+  .calc-eq b{color:var(--blue-dark);}
+  .calc-eq .res{color:var(--orange); font-weight:700;}
+  .calc-eq sub{font-size:15px;}
+
+  /* --- expenditure waterfall bar chart --- */
+  .bar-chart-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 34px 14px;
+    margin:14px auto 0; width:fit-content; max-width:100%; box-shadow:0 16px 34px -22px rgba(0,0,0,.28);}
+  .bar-legend{display:flex; gap:18px; justify-content:center; margin-top:10px; font-size:15px; color:var(--sub); flex-wrap:wrap;}
+  .bar-legend span{display:inline-flex; align-items:center; gap:7px;}
+  .bar-legend i{width:14px; height:14px; border-radius:3px; display:inline-block; flex:none;}
+  .bar-legend b{color:var(--ink);}
+
+
+  /* ================= LECTURE 9 (ECONOMIC GROWTH) COMPONENTS ================= */
+  /* --- nested lettered sub-lists inside ol.bullets --- */
+  ol.bullets ol.alpha{list-style:lower-alpha; padding-left:30px; margin:8px 0 0;}
+  ol.bullets ol.alpha li{margin-bottom:8px;}
+  ol.bullets ol.alpha li::marker{color:var(--gold); font-weight:700;}
+
+  /* --- two-column numbered list (long lists of short items) --- */
+  ol.bullets.two-col{columns:2; column-gap:56px;}
+  ol.bullets.two-col li{break-inside:avoid; margin-bottom:12px;}
+  .closer.center{text-align:center; margin-top:18px;}
+
+  /* --- live OWID chart height, tuned so title + chart fit without scaling --- */
+  .chart-card iframe.owid{height:555px;}
+  #s-fact2 .chart-card iframe.owid{height:500px;}
+  /* chart-only slides: no slide title; the OWID frame fills the slide.
+     930px wide keeps OWID from opening its country side-panel (it appears once the frame is wider than ~940px) */
+  .slide.chart-only{padding:22px 66px 40px;}
+  .slide.chart-only .chart-card{max-width:930px; margin-top:0;}
+  .slide.chart-only .chart-card iframe.owid{height:654px;}
+
+  /* --- small source/footnote line under a component --- */
+  .src-note{font-size:15px; color:#8f978f; margin-top:10px; line-height:1.4;}
+  .src-note a{color:var(--blue);}
+
+  /* --- click-to-play video (thumbnail swaps to embedded player) --- */
+  .video-link{cursor:pointer; max-width:840px;}
+  .video-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
+  .video-caption a{color:var(--blue);}
+
+
+  /* ================= LECTURE 11 COMPONENTS ================= */
+  .grp{font-size:27px; font-weight:700; color:var(--blue); margin:14px 0 0; line-height:1.2;}
+  .grp + ul.bullets{margin-top:6px;}
+  .grp:first-of-type{margin-top:8px;}
+
+  /* text column + photo column(s) */
+  .split-media.l11 .col-text{width:640px;}
+  .split-media.l11.wide .col-text{width:700px;}
+  .split-media.l11 .col-photo{flex-direction:column; align-items:center; gap:14px;}
+  .viz-card.ph{padding:10px 12px 8px; margin:0;}
+  .viz-card.ph img{width:100%; height:auto; border-radius:6px;}
+  .viz-card.ph .src{font-size:13px; margin-top:7px; max-width:100%;}
+  .viz-card.ph.crop img{object-fit:cover;}
+
+  /* bonds / stocks: image under bullets */
+  .bond-card{padding:12px 16px 8px;}
+  .bond-card img{width:auto; max-height:290px;}
+
+  /* curve + bullets side by side */
+  .split-curve.l11 .col-text{width:430px;}
+  .split-curve.l11 .col-text ul.bullets li{margin-bottom:12px;}
+  .split-curve.l11 .curve-card{padding:12px 14px;}
+
+  /* ================= LECTURE 12 COMPONENTS ================= */
+  /* opening question slide */
+  .big-q{font-size:64px !important; line-height:1.2; text-align:center; max-width:1000px; margin:0 auto;}
+
+  /* labor-force equation: boxes joined by + / = / ÷ */
+  .lf-eq{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:34px;}
+  .lf-grp{display:flex; align-items:center; gap:14px;}
+  .lf-box{background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px 26px; text-align:center;
+    min-width:250px; box-shadow:0 16px 34px -22px rgba(0,0,0,.28);}
+  .lf-box .num{font-size:56px; font-weight:700; color:var(--blue); line-height:1.05;}
+  .lf-box .lab{font-size:24px; color:var(--sub); margin-top:6px; font-weight:600;}
+  .lf-box.un .num{color:var(--orange);}
+  .lf-box.tot{border-left:5px solid var(--gold);}
+  .lf-op{font-size:52px; font-weight:700; color:var(--gold); line-height:1;}
+
+  /* formula image */
+  .viz-card.formula{padding:14px 22px; margin-top:12px;}
+  .viz-card.formula img{width:520px; height:auto;}
+
+  /* chart cards drawn in SVG from FRED / BLS data */
+  .data-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px 10px;
+    margin:12px auto 0; width:fit-content; max-width:100%; box-shadow:0 16px 34px -22px rgba(0,0,0,.28);}
+  .data-card svg{display:block;}
+  .data-card .src{font-size:13px; color:#8f978f; margin-top:6px; line-height:1.4; max-width:940px;}
+  .data-card .src b{font-weight:600;}
+  .stat-row.two{max-width:760px; margin-left:auto; margin-right:auto;}
+  .stat-row .stat .num{font-size:30px;}
+  .stat-row .stat .lab{font-size:16px;}
+
+  /* "jobs created" headline clippings */
+  .hl-row{display:flex; gap:22px; margin-top:24px; justify-content:center; align-items:stretch;}
+  .hl-row .headline-card{width:520px; padding:22px 26px;}
+  .hl-row .headline-card .hl{font-size:25px;}
+  .hl-row .headline-card .quote{font-size:21px; font-style:italic; color:var(--sub); margin-top:12px; line-height:1.45;}
+  .hl-row .headline-card .src{font-size:15px; margin-top:14px;}
+
+  /* chart-only slide holding an image (textbook figure) */
+  .slide.chart-only .viz-card{margin-top:0;}
+  .slide.chart-only .viz-card img{width:auto;}
+
+  /* typeset formulas (replace the textbook formula images) */
+  .formula-card{display:grid; grid-template-columns:auto auto auto; column-gap:18px; row-gap:6px; align-items:center; justify-content:center;
+    width:fit-content; margin:14px auto 0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 34px;
+    box-shadow:0 16px 34px -22px rgba(0,0,0,.28); font-size:28px; color:var(--blue-dark);}
+  .formula-card .f-label{font-weight:700; text-align:right;}
+  .formula-card .f-eq{font-weight:700; color:var(--gold);}
+  .formula-card .f-expr{display:flex; align-items:center; gap:12px;}
+  .formula-card .frac{display:inline-flex; flex-direction:column; align-items:center; text-align:center;}
+  .formula-card .frac .n{padding:0 10px 4px; border-bottom:2px solid var(--blue-dark); font-weight:600;}
+  .formula-card .frac .d{padding:4px 10px 0; font-weight:600;}
+  .formula-card .times{font-weight:600;}
+  .viz-card .src.fit{width:0; min-width:100%;}
+  .grp.orange{color:var(--orange);}
+  .split-media.goldin .col-text{width:600px;}
+  .split-media.goldin .col-photo{flex:1; min-width:0;}
+
+  /* ================= LECTURE 16 COMPONENTS ================= */
+  /* Say's law: Say portrait beside two stacked quotes */
+  .say-quotes{flex:1; max-width:760px; display:flex; flex-direction:column; gap:16px;}
+  .say-quotes .quote-box{margin:0; padding:18px 26px;}
+  .say-quotes .quote-box p{font-size:27px; line-height:1.42; font-style:italic; color:var(--blue-dark);}
+  .say-quotes .quote-box .attr{font-size:18px; margin-top:10px;}
+  .say-quotes .quote-box .hl{color:var(--orange);}
+  .quote-box.centered .attr{text-align:center;}
+  .quote-box.centered .hl{color:var(--orange); font-style:normal; font-weight:600;}
+  .data-table.sum{max-width:900px;}
+  .data-table.sum td + td{text-align:center;}
+  .data-table.sum td:first-child{font-weight:600; color:var(--blue-dark);}
+</style>
+<style>
+  /* ================= LECTURES 13 & 14 COMPONENTS ================= */
+  .sr-only{position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+  h2.title.sm{font-size:38px;}
+  sup,sub{line-height:0;}
+
+  /* typeset equations */
+  .eq-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 36px; width:fit-content; margin:16px auto 0;
+    box-shadow:0 16px 34px -22px rgba(0,0,0,.28); font-size:46px; color:var(--blue-dark); text-align:center; line-height:1.25;}
+  .eq-card i{font-style:italic;}
+  .eq-card .eqsign{color:var(--gold); font-weight:700; margin:0 14px;}
+  .eq-card sub{font-size:.55em;}
+  .eq-card.sm{font-size:34px; padding:16px 30px;}
+  .frac{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; text-align:center;}
+  .frac .n{padding:0 10px 4px; border-bottom:2px solid var(--blue-dark);}
+  .frac .d{padding:4px 10px 0;}
+  .where{display:grid; grid-template-columns:auto 1fr; column-gap:18px; row-gap:6px; margin:16px auto 0; width:fit-content; font-size:25px; color:var(--ink); line-height:1.4;}
+  .where .sym{text-align:right; font-style:italic; color:var(--blue-dark); font-weight:600;}
+  .where .sym sub{font-size:.65em;}
+  .where-label{font-size:25px; color:var(--sub); margin:14px 0 0; font-style:italic;}
+  .bar-over{border-top:2.5px solid currentColor; padding-top:1px;}
+  .stk{display:inline-flex; flex-direction:column; align-items:center; line-height:1;}
+  .stk .arr{font-size:.62em; color:var(--orange); font-weight:700; line-height:1; margin-bottom:2px;}
+  .eq-card .up{position:relative; display:inline-block;}
+  .eq-card .up::before{content:'\2191'; position:absolute; left:50%; transform:translateX(-50%); top:-.78em; font-size:.62em; color:var(--orange); font-style:normal; font-weight:700;}
+  .eq-card .ov{text-decoration:overline; text-decoration-thickness:3px; text-underline-offset:0;}
+  .nutshell-h{font-size:27px; font-weight:700; color:var(--blue); margin:22px 0 0; text-align:center;}
+  .nutshell-p{font-size:25px; color:var(--ink); text-align:center; margin:6px 0 0; line-height:1.5;}
+
+  /* tables */
+  .data-table.l13{max-width:1000px;}
+  .data-table.l13 th{font-size:15px;}
+  .data-table.l13 td{font-size:21px;}
+  .data-table.num td.r, .data-table.num th.r{text-align:right;}
+  .data-table.world{max-width:600px; margin:0;}
+  .data-table.world td{padding:6px 14px; font-size:20px;}
+  .data-table.world th{padding:8px 14px;}
+  .data-table.world tr.hl td{color:var(--orange);}
+  .split-world{display:flex; gap:34px; align-items:center; margin-top:12px;}
+  .split-world .col-t{flex:none;}
+  .split-world .col-x{flex:1;}
+  .split-world ul.bullets{margin-top:0;}
+  .data-table.gas{max-width:520px; margin:12px auto 0;}
+  .data-table.gas td, .data-table.gas th{text-align:center; font-size:22px;}
+  .data-table.gas td:first-child, .data-table.gas th:first-child{text-align:left;}
+  .data-table.gas th{font-size:15px;}
+  .data-table.redis td{font-size:22px; vertical-align:middle;}
+  .data-table.redis th{font-size:16px; text-align:center; padding:14px;}
+  .data-table.redis th span{display:block; text-transform:none; letter-spacing:0; font-size:21px; font-weight:600; margin-top:4px; color:var(--gold-light);}
+  .data-table.redis td{text-align:center; font-weight:500;}
+  .data-table.redis td:first-child{font-weight:500; color:var(--ink);}
+  .data-table.redis td b{color:var(--blue-dark);}
+
+  /* picture-only slides */
+  .slide.chart-only .viz-card img{max-height:590px; width:auto; max-width:100%;}
+  .slide.photo{padding:30px 66px 44px;}
+  .slide.photo .viz-card{margin-top:14px;}
+  .slide.photo .viz-card img{max-height:500px; width:auto; max-width:100%;}
+  .slide.photo h2.title{text-align:center;}
+  .viz-card .src a{color:inherit;}
+
+  /* Friedman */
+  .fr-wrap{display:flex; gap:44px; align-items:center; justify-content:center; margin-top:10px;}
+  .fr-photo{flex:none; width:290px; text-align:center;}
+  .fr-photo img{display:block; width:290px; height:auto; border-radius:10px; box-shadow:0 18px 38px -22px rgba(0,0,0,.45); border:1px solid var(--line);}
+  .fr-photo .who{font-size:21px; font-weight:700; color:var(--blue-dark); margin-top:12px; line-height:1.3;}
+  .fr-photo .whosub{font-size:17px; color:var(--sub); margin-top:3px; line-height:1.35;}
+  .fr-photo .src{font-size:12.5px; color:#9aa39c; margin-top:7px; line-height:1.35;}
+  .fr-quote{flex:1; max-width:700px;}
+  .fr-quote .quote-box{margin:0;}
+  .fr-quote .quote-box p{font-size:40px; line-height:1.3; font-style:italic; color:var(--blue-dark);}
+  .fr-quote .quote-box .attr{font-size:20px; margin-top:16px;}
+  .fr-quote .quote-box .hl{color:var(--orange);}
+
+  /* $100 purchasing power */
+  .dv-grid{display:flex; flex-direction:column; gap:20px; margin-top:22px; align-items:center;}
+  .dv-row{display:flex; align-items:center; justify-content:center; gap:20px;}
+  .dv-box{background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 24px; text-align:center; width:380px; box-shadow:0 16px 34px -22px rgba(0,0,0,.28);}
+  .dv-box .num{font-size:60px; font-weight:700; color:var(--blue); line-height:1.05;}
+  .dv-box .lab{font-size:23px; color:var(--sub); margin-top:6px; font-weight:600;}
+  .dv-box.gold{border-left:5px solid var(--gold);}
+  .dv-box.orange .num{color:var(--orange);}
+  .dv-op{font-size:56px; font-weight:700; color:var(--gold); line-height:1;}
+  .src-note.c{text-align:center;}
+  .bars-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px 8px; margin:12px auto 0; width:fit-content; max-width:100%; box-shadow:0 16px 34px -22px rgba(0,0,0,.28);}
+  .bars-card svg{display:block;}
+  .bars-card .src{font-size:13px; color:#8f978f; margin-top:6px; line-height:1.4; max-width:960px;}
+  .dv-legend{display:flex; gap:22px; justify-content:center; font-size:17px; color:var(--sub); margin-top:4px;}
+  .dv-legend span{display:inline-flex; align-items:center; gap:7px;}
+  .dv-legend i{width:14px; height:14px; border-radius:3px; display:inline-block;}
+  .big-q.sm{font-size:56px !important;}
+  .def-stack .def-box{margin-top:0;}
+  .callout.center{text-align:center;}
+
+  /* ---- What is money? section ---- */
+  .money-def .def-box p{margin:0;}
+  .hist-row{display:flex; gap:16px; justify-content:center; align-items:stretch; margin-top:20px;}
+  .hist-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 10px 10px; box-shadow:0 14px 30px -22px rgba(0,0,0,.3); text-align:center; display:flex; flex-direction:column; align-items:center;}
+  .hist-card img{display:block; height:178px; width:auto; max-width:262px; border-radius:6px;}
+  .hist-card .nm{font-size:21px; font-weight:700; color:var(--blue-dark); margin-top:8px; line-height:1.2;}
+  .hist-card .wh{font-size:16px; color:var(--sub); margin-top:2px; line-height:1.3;}
+  .hist-src{font-size:13px; color:#8f978f; margin-top:10px; text-align:center; line-height:1.4;}
+  .data-table.ms{max-width:1060px; margin-top:16px;}
+  .data-table.ms th{font-size:15px; vertical-align:bottom;}
+  .data-table.ms td{font-size:22px; padding:10px 14px;}
+  .data-table.ms td:first-child{font-weight:600; white-space:nowrap;}
+  .data-table.ms td.r, .data-table.ms th.r{text-align:right;}
+  .data-table.ms .res{color:#9aa39c;}
+  .data-table.ms th.res{color:#c9cfd9;}
+  .data-table.ms td.tot{font-weight:700; color:var(--blue-dark);}
+  .data-table.ms tr.up td.tot{color:var(--orange);}
+  .mm-m2{border:2px solid var(--gold); border-radius:14px; padding:16px 22px 18px; margin-top:18px; background:#fffdf7;}
+  .mm-head{font-size:27px; font-weight:700; color:var(--blue-dark); margin-bottom:12px;}
+  .mm-head span{color:var(--sub); font-weight:500; font-size:21px; margin-left:8px;}
+  .mm-row{display:flex; gap:20px; align-items:stretch;}
+  .mm-m1{flex:1.5; background:#fff; border:2px solid var(--blue); border-radius:12px; padding:14px 18px;}
+  .mm-extra{flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px;}
+  .mm-item{display:flex; justify-content:space-between; gap:14px; font-size:22px; line-height:1.35; padding:7px 0; border-top:1px solid var(--line);}
+  .mm-item:first-of-type{border-top:none;}
+  .mm-item b{color:var(--blue-dark); white-space:nowrap;}
+  .mm-extra .mm-item{border:1px solid var(--line); border-radius:9px; background:#fff; padding:10px 14px;}
+  .mm-plus{font-size:17px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; color:var(--gold);}
+</style>
+
+
+<style>
+  /* ================= LECTURE 15/16 COMPONENTS ================= */
+  /* vector arrow over a growth-rate symbol: M, v, P, Y with an arrow above */
+  .vec{position:relative; display:inline-block; font-style:italic; line-height:1;}
+  .vec::before{content:""; position:absolute; left:.04em; right:.02em; top:-.08em; height:.22em;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8' preserveAspectRatio='none'><path d='M0 4H22M17.5 .8L22 4L17.5 7.2' fill='none' stroke='%23d9642c' stroke-width='1.5'/></svg>") no-repeat center / 100% 100%;}
+  .where .sym .vec::before{top:-.1em;}
+  .eq-card.growth{font-size:54px; padding:24px 44px 18px; margin-top:26px;}
+  .eq-card.growth .vec::before{top:-.1em;}
+  .eq-card.plain{font-size:50px;}
+  .eq-card .nominal{font-size:.45em; color:var(--sub); display:block; margin-top:2px; letter-spacing:.02em;}
+  .where.l15{grid-template-columns:auto auto; column-gap:22px;}
+  .where.l15 .sym{font-size:30px;}
+  .where.l15 .sym .vec{margin-right:2px;}
+  .where.l15 .def{font-size:25px;}
+  .where.l15 .def b{color:var(--blue-dark);}
+  .eq-note{font-size:22px; color:var(--sub); text-align:center; margin:12px 0 0;}
+  .eq-note b{color:var(--blue-dark);}
+  .lead-in{font-size:25px; color:var(--ink); margin:18px 0 0; text-align:center;}
+
+  /* chart / diagram cards */
+  .data-card.l15 svg{max-width:100%; height:auto;}
+  .data-card.l15 img.fred-img{display:block; width:100%; height:auto;}
+  .curve-card.big{padding:14px 18px;}
+  .curve-card.big svg{display:block; max-width:100%; height:auto;}
+  .split-curve.l15 .col-text{width:500px;}
+  .split-curve.l15 ul.bullets li{margin-bottom:13px;}
+  .split-curve.l15 .col-chart .curve-card{padding:12px 14px;}
+  .split-curve.l15.wide-text .col-text{width:560px;}
+  .split-curve.l15 .callout{margin-top:0;}
+  .slide.l15-diag{padding:36px 66px 40px;}
+  .slide.l15-diag .curve-card{margin-top:8px;}
+  .slide.l15-chart .data-card{margin-top:8px;}
+  .chart-note{font-size:23px; color:var(--sub); margin:2px 0 4px; line-height:1.25;}
+  .chart-note b{color:var(--blue-dark);}
+
+  /* two-column "shocks" tables: header cells are real <th> */
+  .data-table.l15{max-width:1040px; margin-top:18px;}
+  .data-table.l15 th{font-size:19px; text-transform:none; letter-spacing:0; text-align:center; padding:14px 18px; line-height:1.3;}
+  .data-table.l15 th span{display:block; font-weight:500; font-size:17px; color:var(--gold-light); margin-top:3px;}
+  .data-table.l15 td{font-size:24px; padding:11px 20px; line-height:1.35;}
+  .data-table.l15 td:first-child{font-weight:500; color:var(--ink);}
+  .data-table.l15 td + td{border-left:1px solid var(--line);}
+  .data-table.l15.up th:first-child{border-bottom:4px solid #1a7a4a;}
+  .data-table.l15.up th:last-child{border-bottom:4px solid var(--orange);}
+  .slide.l15-table{padding:36px 66px 40px;}
+  .grp-note{font-size:25px; color:var(--sub); margin:14px 0 0; font-style:italic;}
+</style>
+
+<style>
+  /* ================= LECTURE 16 ================= */
+  .split-curve.l15.wide-text .col-text{width:520px;}
+  .split-curve.l15 .callout{font-size:25px;}
+  ol.bullets.num-inner{margin:8px 0 0;}
+  ol.bullets.num-inner li{font-size:25px;}
+</style>
+
+<style>
+  .data-table.sum .sr{font-size:19px; font-weight:500; color:var(--sub);}
+  /* reasons-for-shifts tables */
+  .data-table.why{max-width:1148px; margin-top:10px;}
+  .data-table.why th{font-size:20px; padding:8px 16px;}
+  .data-table.why td{font-size:22px; line-height:1.27; padding:8px 16px; vertical-align:top; text-align:left;}
+  .data-table.why td:first-child{font-weight:700; color:var(--blue-dark); width:104px;}
+  .data-table.why ul{margin:0; padding-left:20px;}
+  .data-table.why li{margin:0 0 1px;}
+  .data-table.why li::marker{color:var(--gold);}
+  .data-table.why.sras td{font-size:24px; padding:13px 20px;}
+  .data-table.why.sras td:first-child{width:190px;}
+</style>
+<style>
+  /* Lecture 18 additions */
+  .data-table td.num{text-align:right; white-space:nowrap;}
+  .data-table.l15 td.num .sub{font-size:18px; color:var(--sub);}
+  .data-table tr.total td{font-weight:700; color:var(--blue-dark); border-top:3px solid var(--gold); background:#fbf8f1;}
+  .data-table.spend td.barcell{width:300px; padding-right:20px;}
+  .data-table.spend .bar{display:block; height:18px; background:var(--blue); border-radius:3px;}
+  .data-table.fr td{font-size:22px; line-height:1.4;}
+  .data-table.fr td:first-child{font-weight:700; color:var(--blue-dark); width:190px;}
+  .hl-row{display:flex; gap:20px; justify-content:center; margin-top:22px;}
+  .headline-card.h3{width:352px; padding:20px 22px;}
+  .headline-card.h3 .hl{font-size:24px; line-height:1.3;}
+  .headline-card.h3 .src{font-size:15px;}
+  .slide .callout.step{display:block;}
+  /* Lecture 18 edits */
+  .shot-row{display:flex; gap:28px; justify-content:center; align-items:flex-start; margin-top:14px;}
+  .shot{margin:0;}
+  .shot .viz-card{margin-top:0; padding:8px;}
+  .shot .viz-card img{border-radius:3px;}
+  .shot figcaption.src{font-size:15px; text-align:center; margin-top:8px;}
+  .data-table.fr td.gov{background:#fdf1d3; box-shadow:inset 0 0 0 3px var(--gold); font-weight:600;}
+  .data-table.fr td.gov .govtag{display:block; font-size:16px; letter-spacing:.04em; text-transform:uppercase; color:var(--blue-dark); font-weight:700; margin-bottom:2px;}
+  /* Lecture 18 edits, round 2 */
+  .shot-stack{display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:12px;}
+  .shot-line{display:flex; align-items:center; gap:22px; width:100%; justify-content:center;}
+  .shot-line .viz-card{margin:0; padding:8px; width:560px; flex:none; display:flex; justify-content:center; background:#fff;}
+  .shot-line .viz-card img{display:block; max-width:100%; height:auto; border-radius:3px;}
+  .shot-line .cap{width:330px; font-size:18px; color:#6b736d; margin:0; line-height:1.35;}
+  .bullets li.burden b{font-weight:700; color:var(--blue-dark); background:linear-gradient(transparent 55%, var(--gold-light) 55%); padding:0 3px;}
+  .def-stack .def-box p{font-size:24px; line-height:1.5;}
+  .def-row{display:flex; gap:24px; align-items:stretch; margin-top:16px;}
+  .def-row .def-box{flex:1; min-width:0; margin-top:0; padding:20px 24px;}
+  .def-row .def-box .bullets{margin:0;}
+  .def-row .def-box .bullets li{font-size:22px; line-height:1.42; margin-bottom:10px; padding-left:22px;}
+  .def-row .def-box .bullets li:last-child{margin-bottom:0;}
+  .fica-grid{display:grid; grid-template-columns:1fr 300px; column-gap:16px; max-width:1040px; margin:6px auto 0;}
+  .fica-grid .data-table{margin:12px 0 0; max-width:none; width:100%;}
+  .fica-grid .t1{grid-column:1; grid-row:1;}
+  .fica-grid .t2{grid-column:2; grid-row:1;}
+  .fica-grid .q{grid-column:1 / -1; grid-row:2; margin:16px 0 0;}
+  .fica-grid .callout{grid-column:1 / -1; grid-row:3; margin-top:16px;}
+  .fica-grid .t2 td.num{text-align:center;}
+  .fica-grid .t2 tr.total td{font-weight:700; color:var(--blue-dark);}
+</style>
+<style>
+  /* Lecture 21 additions */
+  .split-curve.l21{gap:34px; margin-top:12px; align-items:center; justify-content:center;}
+  .split-curve.l21 .col-text{width:500px;}
+  .split-curve.l21 .col-chart{flex:none; display:flex; justify-content:center;}
+  .split-curve.l21 ul.bullets{margin-top:0;}
+  .split-curve.l21 ul.bullets li{margin-bottom:14px;}
+  .split-curve.l21 .curve-card{padding:10px 12px;}
+  .split-curve.l21 .curve-card svg{display:block; width:580px; height:auto;}
+  .curve-card.fed1 svg{max-height:560px; width:auto; margin:0 auto;}
+  .two-cases{display:flex; gap:28px; margin-top:6px; justify-content:center;}
+  .two-cases .case{width:560px;}
+  .two-cases .curve-card{padding:6px 10px; margin:0;}
+  .two-cases .curve-card svg{width:100%; height:auto;}
+  .two-cases .grp{margin-top:10px;}
+  .two-cases ol.bullets{margin-top:6px;}
+  .two-cases ol.bullets li{margin-bottom:6px; font-size:25px;}
+  .l21-chart .data-card{margin-top:8px;}
+  .l21-chart .data-card svg{max-width:100%; height:auto;}
+  .l21-chart .data-card .src{max-width:1060px;}
+  .chart-lede{margin:6px 0 0;}
+  .chart-lede + .data-card{margin-top:12px;}
+  .callout.l21{margin-top:14px;}
+  .eq{font-style:italic;}
+  ul.bullets.nested-lede{margin-top:6px;}
+</style>
+<style>
+  /* Lecture 22 additions */
+  .l22-house .data-card svg{max-width:100%; height:auto;}
+  .l22-house .callout{margin-top:12px;}
+  .flow-wrap{margin-top:10px; text-align:center;}
+  .flow-wrap svg{max-width:100%; height:auto;}
+  .l21-chart .chart-lede li{font-size:25px;}
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div id="stage">
+<section class="slide" id="s0">
+      <div class="slide-inner"><h1><span style="color:var(--gold-light);">Monetary Policy, Continued</span></h1><div class="rule"></div><div class="meta">ECON 104 &middot; <b>Lecture 22</b> &middot; <b>December 1, 2026</b></div></div>
+    </section>
+
+<section class="slide" id="s-review1">
+      <div class="slide-inner"><h2 class="title">Review</h2><ul class="bullets tight"><li class="step"><b>Monetary policy</b> is action by the U.S. Fed to increase or decrease aggregate demand.</li><li class="step">The Fed increases aggregate demand by increasing the growth rate of the money supply. It can do this by reducing interest rates or by adding more money to the economy.</li><li class="step">To increase the money supply, the Fed <b>buys bonds</b> from banks. Banks receive money, and they lend it out.</li><li class="step">When the Fed <b>lowers the interest rate it pays on reserves</b>, banks hold less money in reserve with the Fed and lend out more money.</li><li class="step">When the Fed <b>lowers the interest rate it lends to banks at</b>, banks borrow more money and lend it out.</li></ul></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">2</div>
+    </section>
+
+<section class="slide" id="s-review2">
+      <div class="slide-inner"><h2 class="title">Review</h2><ul class="bullets"><li class="step">When would you want to use monetary policy?<ul class="bullets nested-lede"><li class="step">When there is a fall in the growth rate of the economy.</li></ul></li><li class="step">The growth rate of the economy can fall for two reasons:<ul class="bullets nested-lede"><li class="step">A negative AD shock</li><li class="step">A negative LRAS shock</li></ul></li><li class="step">When will the Fed&rsquo;s influence on AD <i>result</i> in a higher GDP growth rate?<ul class="bullets nested-lede"><li class="step">When there was a fall in AD!</li><li class="step">If there is a fall in LRAS, an increase in AD will be largely inflationary. (A leftward shift in LRAS means the factors of production have been affected: you cannot produce more!)</li></ul></li></ul></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">3</div>
+    </section>
+
+<section class="slide" id="s-dilemma">
+      <div class="slide-inner"><h2 class="title">The Negative Real Shock Dilemma</h2><ul class="bullets"><li class="step">When there is a negative real shock, LRAS shifts left. The growth rate falls and inflation rises. <b>Both</b> are bad.<ul class="bullets nested-lede"><li class="step">Think about what happened when oil supplies from the Middle East were cut off!</li></ul></li><li class="step">What can the Fed do?<ul class="bullets nested-lede"><li class="step">To increase the growth rate, it can increase aggregate demand &rarr; <b>more inflation</b>!</li><li class="step">To decrease the inflation rate, it can decrease aggregate demand &rarr; an <b>even lower growth rate</b>!</li></ul></li></ul></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">4</div>
+    </section>
+
+<section class="slide l15-diag" id="s-dilemma-graph">
+      <div class="slide-inner"><h2 class="title">The Negative Real Shock Dilemma: The Graph</h2><div class="curve-card big fed1"><svg viewBox="0 0 800 600" width="800" height="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the negative real shock dilemma. Horizontal axis: real GDP growth rate; vertical axis: inflation rate. A blue downward-sloping AD curve crosses the old vertical green LRAS line at 3 percent growth at point a, where inflation is 2 percent. A real shock shifts LRAS to the left, to minus 3 percent growth, and the economy moves to point b, with minus 3 percent growth and 8 percent inflation. Option 1: the Fed increases AD. The orange AD curve shifts up and to the right, crossing the new SRAS at point c, where growth rises only to minus 1 percent but inflation rises to 13 percent. Option 2: the Fed decreases AD. The purple AD curve shifts down and to the left, crossing the new SRAS at point d, where inflation falls to 6 percent but growth falls further, to minus 5 percent."><line x1="100" y1="46" x2="100" y2="512" stroke="#1c2321" stroke-width="3"/><line x1="100" y1="512" x2="766" y2="512" stroke="#1c2321" stroke-width="3"/><path d="M92,62 L100,42 L108,62" fill="#1c2321"/><path d="M756,504 L776,512 L756,520" fill="#1c2321"/><text x="94.0" y="26.0" font-size="27" font-weight="700" fill="#1c2321" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif"></text><text x="776.0" y="558.0" font-size="27" font-weight="700" fill="#1c2321" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Real growth</text><text x="110.0" y="34.0" font-size="30" font-weight="700" fill="#1c2321" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Inflation rate (π)</text><line x1="584.0" y1="110.7" x2="584.0" y2="512.0" stroke="#1a7a4a" stroke-width="8" stroke-linecap="round"/><text x="584.0" y="74.7" font-size="29" font-weight="700" fill="#1c2321" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Old</text><text x="584.0" y="104.7" font-size="29" font-weight="700" fill="#1c2321" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">LRAS</text><text x="452.0" y="542.0" font-size="26" font-weight="400" fill="#5b6560" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">0%</text><text x="584.0" y="542.0" font-size="26" font-weight="400" fill="#5b6560" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">3%</text><line x1="100.0" y1="116.8" x2="658.8" y2="502.9" stroke="#4a7fd4" stroke-width="6" stroke-linecap="round"/><text x="755.6" y="495.3" font-size="30" font-weight="700" fill="#2c5bb8" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">AD</text><circle cx="584.0" cy="451.2" r="9" fill="#1a7a4a" stroke="#002060" stroke-width="3"/><text x="600.0" y="439.2" font-size="30" font-weight="700" fill="#1c2321" text-anchor="start" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">a</text><line x1="100" y1="451.2" x2="584.0" y2="451.2" stroke="#7b837e" stroke-width="2" stroke-dasharray="7 6"/><text x="92.0" y="458.2" font-size="22" font-weight="400" fill="#5b6560" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">2%</text><g class="step"><line x1="320.0" y1="110.7" x2="320.0" y2="512.0" stroke="#1a7a4a" stroke-width="8" stroke-linecap="round"/><text x="320.0" y="74.7" font-size="29" font-weight="700" fill="#1c2321" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">New</text><text x="320.0" y="104.7" font-size="29" font-weight="700" fill="#1c2321" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">LRAS</text><text x="320.0" y="542.0" font-size="26" font-weight="400" fill="#5b6560" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">−3%</text><polyline fill="none" stroke="#d9642c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" points="100.0,370.2 102.2,369.9 104.4,369.6 106.6,369.3 108.8,368.9 111.0,368.6 113.2,368.3 115.4,367.9 117.6,367.6 119.8,367.2 122.0,366.9 124.2,366.5 126.4,366.1 128.6,365.7 130.8,365.3 133.0,364.9 135.2,364.5 137.4,364.1 139.6,363.7 141.8,363.2 144.0,362.8 146.2,362.3 148.4,361.9 150.6,361.4 152.8,360.9 155.0,360.4 157.2,359.9 159.4,359.4 161.6,358.8 163.8,358.3 166.0,357.8 168.2,357.2 170.4,356.6 172.6,356.0 174.8,355.4 177.0,354.8 179.2,354.2 181.4,353.5 183.6,352.9 185.8,352.2 188.0,351.5 190.2,350.8 192.4,350.1 194.6,349.4 196.8,348.7 199.0,347.9 201.2,347.1 203.4,346.4 205.6,345.5 207.8,344.7 210.0,343.9 212.2,343.0 214.4,342.2 216.6,341.3 218.8,340.3 221.0,339.4 223.2,338.5 225.4,337.5 227.6,336.5 229.8,335.5 232.0,334.4 234.2,333.4 236.4,332.3 238.6,331.2 240.8,330.1 243.0,328.9 245.2,327.7 247.4,326.5 249.6,325.3 251.8,324.1 254.0,322.8 256.2,321.5 258.4,320.1 260.6,318.8 262.8,317.4 265.0,316.0 267.2,314.5 269.4,313.0 271.6,311.5 273.8,310.0 276.0,308.4 278.2,306.8 280.4,305.1 282.6,303.5 284.8,301.7 287.0,300.0 289.2,298.2 291.4,296.4 293.6,294.5 295.8,292.6 298.0,290.7 300.2,288.7 302.4,286.6 304.6,284.6 306.8,282.5 309.0,280.3 311.2,278.1 313.4,275.8 315.6,273.5 317.8,271.2 320.0,268.8 322.2,266.3 324.4,263.8 326.6,261.3 328.8,258.6 331.0,256.0 333.2,253.3 335.4,250.5 337.6,247.6 339.8,244.7 342.0,241.8 344.2,238.7 346.4,235.7 348.6,232.5 350.8,229.3 353.0,226.0 355.2,222.6 357.4,219.2 359.6,215.7 361.8,212.1 364.0,208.5 366.2,204.7 368.4,200.9 370.6,197.0 372.8,193.0 375.0,189.0 377.2,184.8 379.4,180.6 381.6,176.3 383.8,171.9 386.0,167.4 388.2,162.8 390.4,158.1 392.6,153.3 394.8,148.4 397.0,143.3 399.2,138.2 401.4,133.0 403.6,127.7 405.8,122.2 408.0,116.7 410.2,111.0 412.4,105.2 414.6,99.3 416.8,93.2"/><text x="104.4" y="414.7" font-size="29" font-weight="700" fill="#b34a12" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">New</text><text x="104.4" y="441.7" font-size="29" font-weight="700" fill="#b34a12" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">SRAS</text><line x1="566.4" y1="420.8" x2="350.2" y2="420.8" stroke="#1c2321" stroke-width="4" stroke-linecap="round"/><path d="M337.6,420.8 L355.6,413.2 L355.6,428.4Z" fill="#1c2321"/><text x="452.0" y="406.8" font-size="28" font-weight="700" fill="#1c2321" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Real shock</text><line x1="100" y1="268.8" x2="320.0" y2="268.8" stroke="#7b837e" stroke-width="2" stroke-dasharray="7 6"/><text x="92.0" y="275.8" font-size="22" font-weight="400" fill="#5b6560" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">8%</text><circle cx="320.0" cy="268.8" r="9" fill="#e8b74d" stroke="#002060" stroke-width="3"/><text x="334.0" y="256.8" font-size="30" font-weight="700" fill="#1c2321" text-anchor="start" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">b</text></g><g class="step"><line x1="355.2" y1="80.3" x2="760.0" y2="360.0" stroke="#d9642c" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="116.8" x2="408.0" y2="116.8" stroke="#7b837e" stroke-width="2" stroke-dasharray="7 6"/><text x="92.0" y="123.8" font-size="22" font-weight="400" fill="#5b6560" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">13%</text><line x1="408.0" y1="116.8" x2="408.0" y2="512" stroke="#7b837e" stroke-width="2" stroke-dasharray="7 6"/><text x="408.0" y="540.0" font-size="22" font-weight="400" fill="#5b6560" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">−1%</text><circle cx="408.0" cy="116.8" r="9" fill="#e8b74d" stroke="#002060" stroke-width="3"/><text x="422.0" y="104.8" font-size="30" font-weight="700" fill="#1c2321" text-anchor="start" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">c</text><text x="614.8" y="135.0" font-size="28" font-weight="700" fill="#b34a12" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Fed increases</text><text x="614.8" y="163.0" font-size="28" font-weight="700" fill="#b34a12" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">AD (c)</text></g><g class="step"><line x1="100.0" y1="238.4" x2="482.8" y2="502.9" stroke="#6a3d9a" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="329.6" x2="232.0" y2="329.6" stroke="#7b837e" stroke-width="2" stroke-dasharray="7 6"/><text x="92.0" y="336.6" font-size="22" font-weight="400" fill="#5b6560" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">6%</text><line x1="232.0" y1="329.6" x2="232.0" y2="512" stroke="#7b837e" stroke-width="2" stroke-dasharray="7 6"/><text x="232.0" y="540.0" font-size="22" font-weight="400" fill="#5b6560" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">−5%</text><circle cx="232.0" cy="329.6" r="9" fill="#e8b74d" stroke="#002060" stroke-width="3"/><text x="200.0" y="319.6" font-size="30" font-weight="700" fill="#1c2321" text-anchor="start" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">d</text><text x="509.2" y="477.0" font-size="28" font-weight="700" fill="#6a3d9a" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Fed decreases</text><text x="509.2" y="505.0" font-size="28" font-weight="700" fill="#6a3d9a" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">AD (d)</text></g></svg></div></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">5</div>
+    </section>
+
+<section class="slide transition" id="s-sec-much">
+      <div class="slide-inner"><h2 class="title">When the Fed Does Too Much</h2></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">6</div>
+    </section>
+
+<section class="slide l15-chart l21-chart" id="s-gfc-q">
+      <div class="slide-inner"><h2 class="title">Did the Fed Have Something to Do with the 2007&ndash;8 Global Financial Crisis?</h2><ul class="bullets chart-lede"><li class="step">In the late 1990s, the U.S. had pretty good growth rates and a falling unemployment rate.</li></ul><div class="data-card l15 step"><svg viewBox="0 0 1080 420" width="1080" height="420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of U.S. real GDP growth and the unemployment rate by quarter from 1992 to 2000. Unemployment falls from a peak of 7.6 percent in 1992 to 3.9 percent at the end of 2000, a steady decline through the whole period. Real GDP growth, measured as the percent change from a year earlier, is between about 2 and 4 percent in 1992 to 1996 and between about 4 and 5 percent from 1997 to 2000."><line x1="74" y1="380.0" x2="1056" y2="380.0" stroke="#9aa29c" stroke-width="2"/><text x="64" y="386.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">0%</text><line x1="74" y1="289.0" x2="1056" y2="289.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="295.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2%</text><line x1="74" y1="198.0" x2="1056" y2="198.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="204.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">4%</text><line x1="74" y1="107.0" x2="1056" y2="107.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="113.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">6%</text><line x1="74" y1="16.0" x2="1056" y2="16.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="22.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">8%</text><line x1="74.0" y1="380" x2="74.0" y2="386" stroke="#5b6560"/><text x="74.0" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1992</text><line x1="292.2" y1="380" x2="292.2" y2="386" stroke="#5b6560"/><text x="292.2" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1994</text><line x1="510.4" y1="380" x2="510.4" y2="386" stroke="#5b6560"/><text x="510.4" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1996</text><line x1="728.7" y1="380" x2="728.7" y2="386" stroke="#5b6560"/><text x="728.7" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1998</text><line x1="946.9" y1="380" x2="946.9" y2="386" stroke="#5b6560"/><text x="946.9" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2000</text><line x1="74" y1="380" x2="1056" y2="380" stroke="#5b6560"/><polyline fill="none" stroke="#d9642c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" points="87.6,43.3 114.9,34.2 142.2,34.2 169.5,43.3 196.8,57.0 224.0,57.0 251.3,70.6 278.6,79.7 305.9,79.7 333.1,97.9 360.4,107.0 387.7,125.2 415.0,129.8 442.2,120.6 469.5,120.6 496.8,125.2 524.1,129.8 551.4,129.8 578.6,138.9 605.9,138.9 633.2,143.4 660.5,152.5 687.8,157.0 715.0,166.2 742.3,170.7 769.6,179.8 796.9,175.2 824.1,179.8 851.4,184.3 878.7,184.3 906.0,188.9 933.2,193.5 960.5,198.0 987.8,202.5 1015.1,198.0 1042.4,202.5"/><polyline fill="none" stroke="#002060" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" points="87.6,248.0 114.9,234.4 142.2,211.7 169.5,179.8 196.8,229.8 224.0,252.6 251.3,275.4 278.6,261.7 305.9,225.3 333.1,188.9 360.4,184.3 387.7,193.5 415.0,220.8 442.2,270.8 469.5,257.1 496.8,279.9 524.1,261.7 551.4,198.0 578.6,193.5 605.9,179.8 633.2,184.3 660.5,184.3 687.8,166.2 715.0,175.2 742.3,157.0 769.6,193.5 796.9,193.5 824.1,157.0 851.4,161.6 878.7,166.2 906.0,161.6 933.2,161.6 960.5,188.9 987.8,143.4 1015.1,198.0 1042.4,248.0"/><circle cx="114.9" cy="34.2" r="5.5" fill="#b34a12" stroke="#fff" stroke-width="1.6"/><text x="114.9" y="20.2" font-size="19" font-weight="700" fill="#b34a12" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">7.6%</text><circle cx="1042.4" cy="202.5" r="5.5" fill="#b34a12" stroke="#fff" stroke-width="1.6"/><text x="1042.4" y="230.5" font-size="19" font-weight="700" fill="#b34a12" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">3.9%</text><text x="106.7" y="343.6" font-size="21" font-weight="700" fill="#002060" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Real GDP growth</text><text x="532.3" y="88.8" font-size="21" font-weight="700" fill="#b34a12" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Unemployment rate</text></svg><div class="src step">Sources: U.S. Bureau of Economic Analysis, Real GDP (GDPC1; percent change from a year earlier), and U.S. Bureau of Labor Statistics, Unemployment Rate (UNRATE; quarterly average), via FRED.</div></div></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">7</div>
+    </section>
+
+<section class="slide" id="s-2001">
+      <div class="slide-inner"><h2 class="title">The 2001 Recession and Its Aftermath</h2><ul class="bullets"><li class="step">There was a brief recession in 2001. It wasn&rsquo;t long, but the unemployment rate kept rising.</li><li class="step">The unemployment rate was 6.3% in mid-2003!</li><li class="step">The Fed kept pushing down the interest rate (the federal funds rate) from 6.5% in 2000 to 1% in 2004. <b>Why?</b><ul class="bullets nested-lede"><li class="step">To increase AD and reduce the unemployment rate!</li></ul></li></ul></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">8</div>
+    </section>
+
+<section class="slide l15-chart l21-chart" id="s-ff">
+      <div class="slide-inner"><h2 class="title">Unemployment and the Federal Funds Rate, 2000&ndash;2005</h2><div class="data-card l15"><svg viewBox="0 0 1080 420" width="1080" height="420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart with two scales of the U.S. unemployment rate and the federal funds rate by month from January 2000 to June 2005, with the March to November 2001 recession shaded. The unemployment rate, on the left scale, is about 4 percent in 2000, rises through the 2001 recession and keeps rising after it, to a peak of 6.3 percent in June 2003, then falls to about 5 percent by mid-2005. The federal funds rate, on the right scale, is 6.5 percent in 2000, is cut sharply during 2001 to about 1.7 percent by the end of the year, falls to 1 percent in mid-2003, stays there until mid-2004, then rises to about 3 percent by mid-2005."><rect x="272.3" y="16" width="111.8" height="364" fill="#ebe7dc"/><line x1="74" y1="380.0" x2="1006" y2="380.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="386.0" font-size="19" text-anchor="end" fill="#002060" font-family="EB Garamond, Georgia, serif">3%</text><line x1="74" y1="289.0" x2="1006" y2="289.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="295.0" font-size="19" text-anchor="end" fill="#002060" font-family="EB Garamond, Georgia, serif">4%</text><line x1="74" y1="198.0" x2="1006" y2="198.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="204.0" font-size="19" text-anchor="end" fill="#002060" font-family="EB Garamond, Georgia, serif">5%</text><line x1="74" y1="107.0" x2="1006" y2="107.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="113.0" font-size="19" text-anchor="end" fill="#002060" font-family="EB Garamond, Georgia, serif">6%</text><line x1="74" y1="16.0" x2="1006" y2="16.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="22.0" font-size="19" text-anchor="end" fill="#002060" font-family="EB Garamond, Georgia, serif">7%</text><line x1="74.0" y1="380" x2="74.0" y2="386" stroke="#5b6560"/><text x="74.0" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2000</text><line x1="243.5" y1="380" x2="243.5" y2="386" stroke="#5b6560"/><text x="243.5" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2001</text><line x1="412.9" y1="380" x2="412.9" y2="386" stroke="#5b6560"/><text x="412.9" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2002</text><line x1="582.4" y1="380" x2="582.4" y2="386" stroke="#5b6560"/><text x="582.4" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2003</text><line x1="751.8" y1="380" x2="751.8" y2="386" stroke="#5b6560"/><text x="751.8" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2004</text><line x1="921.3" y1="380" x2="921.3" y2="386" stroke="#5b6560"/><text x="921.3" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2005</text><line x1="74" y1="380" x2="1006" y2="380" stroke="#5b6560"/><polyline fill="none" stroke="#002060" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" points="81.1,289.0 95.2,279.9 109.3,289.0 123.4,307.2 137.5,289.0 151.7,289.0 165.8,289.0 179.9,279.9 194.0,298.1 208.2,298.1 222.3,298.1 236.4,298.1 250.5,270.8 264.6,270.8 278.8,261.7 292.9,252.6 307.0,261.7 321.1,243.5 335.2,234.4 349.4,207.1 363.5,198.0 377.6,170.7 391.7,152.5 405.8,134.3 420.0,134.3 434.1,134.3 448.2,134.3 462.3,116.1 476.5,125.2 490.6,125.2 504.7,125.2 518.8,134.3 532.9,134.3 547.1,134.3 561.2,116.1 575.3,107.0 589.4,125.2 603.5,116.1 617.7,116.1 631.8,107.0 645.9,97.9 660.0,79.7 674.2,88.8 688.3,97.9 702.4,97.9 716.5,107.0 730.6,125.2 744.8,134.3 758.9,134.3 773.0,143.4 787.1,125.2 801.2,143.4 815.4,143.4 829.5,143.4 843.6,152.5 857.7,161.6 871.8,161.6 886.0,152.5 900.1,161.6 914.2,161.6 928.3,170.7 942.5,161.6 956.6,179.8 970.7,179.8 984.8,188.9 998.9,198.0"/><circle cx="660.0" cy="79.7" r="5.5" fill="#002060" stroke="#fff" stroke-width="1.6"/><text x="660.0" y="65.7" font-size="19" font-weight="700" fill="#002060" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Jun 2003: 6.3%</text><text x="107.9" y="348.1" font-size="21" font-weight="700" fill="#002060" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Unemployment rate</text><g class="step"><text x="1016" y="386.0" font-size="19" text-anchor="start" fill="#b34a12" font-family="EB Garamond, Georgia, serif">0%</text><text x="1016" y="295.0" font-size="19" text-anchor="start" fill="#b34a12" font-family="EB Garamond, Georgia, serif">2%</text><text x="1016" y="204.0" font-size="19" text-anchor="start" fill="#b34a12" font-family="EB Garamond, Georgia, serif">4%</text><text x="1016" y="113.0" font-size="19" text-anchor="start" fill="#b34a12" font-family="EB Garamond, Georgia, serif">6%</text><text x="1016" y="22.0" font-size="19" text-anchor="start" fill="#b34a12" font-family="EB Garamond, Georgia, serif">8%</text><polyline fill="none" stroke="#d9642c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" points="81.1,129.8 95.2,120.6 109.3,116.1 123.4,107.0 137.5,93.4 151.7,84.2 165.8,84.2 179.9,84.2 194.0,84.2 208.2,84.2 222.3,84.2 236.4,88.8 250.5,107.0 264.6,129.8 278.8,138.9 292.9,161.6 307.0,188.9 321.1,198.0 335.2,207.1 349.4,216.2 363.5,239.0 377.6,266.2 391.7,284.4 405.8,298.1 420.0,302.6 434.1,302.6 448.2,302.6 462.3,298.1 476.5,298.1 490.6,298.1 504.7,302.6 518.8,302.6 532.9,298.1 547.1,298.1 561.2,320.9 575.3,325.4 589.4,325.4 603.5,320.9 617.7,320.9 631.8,320.9 645.9,320.9 660.0,325.4 674.2,334.5 688.3,334.5 702.4,334.5 716.5,334.5 730.6,334.5 744.8,334.5 758.9,334.5 773.0,334.5 787.1,334.5 801.2,334.5 815.4,334.5 829.5,334.5 843.6,320.9 857.7,316.3 871.8,307.2 886.0,298.1 900.1,293.6 914.2,279.9 928.3,275.4 942.5,266.2 956.6,261.7 970.7,252.6 984.8,243.5 998.9,243.5"/><circle cx="151.7" cy="84.2" r="5.5" fill="#b34a12" stroke="#fff" stroke-width="1.6"/><text x="151.7" y="70.2" font-size="19" font-weight="700" fill="#b34a12" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">6.5%</text><circle cx="660.0" cy="334.5" r="5.5" fill="#b34a12" stroke="#fff" stroke-width="1.6"/><text x="660.0" y="362.5" font-size="19" font-weight="700" fill="#b34a12" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">1%</text><text x="497.6" y="229.8" font-size="21" font-weight="700" fill="#b34a12" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Federal funds rate</text></g></svg><div class="src step">Sources: U.S. Bureau of Labor Statistics, Unemployment Rate (UNRATE), and Board of Governors of the Federal Reserve System, Effective Federal Funds Rate (FEDFUNDS), monthly, via FRED. The lines use different scales (unemployment on the left, federal funds rate on the right). Shaded area is the March&ndash;November 2001 U.S. recession (NBER).</div></div></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">9</div>
+    </section>
+
+<section class="slide" id="s-lowrates">
+      <div class="slide-inner"><h2 class="title">Low Interest Rates &rarr; More Borrowing!</h2><ul class="bullets"><li class="step">The low interest rates led to cheap credit and more borrowing!</li><li class="step">People took out more home loans, and this drove up the demand for homes &rarr; <b>higher home prices</b>!</li></ul></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">10</div>
+    </section>
+
+<section class="slide" id="s-video1">
+      <div class="slide-inner"><h2 class="title">The Kinds of Loans Handed Out When Rates Were Low</h2><a class="video-link" id="s-video1-v" href="https://www.youtube.com/watch?v=Mfu_iFS-UY8" target="_blank" rel="noopener" aria-label="Play video on YouTube: The Big Short (2015), The Firm Investigates Florida scene"><div class="video-wrap"><img src="https://i.ytimg.com/vi/Mfu_iFS-UY8/hqdefault.jpg" alt="Still from The Big Short (2015), the Florida scene, showing Mark Baum and his team investigating the housing market"><div class="play-overlay"><svg width="84" height="60" viewBox="0 0 84 60" aria-hidden="true"><rect width="84" height="60" rx="14" fill="rgba(0,23,68,.86)"/><polygon points="33,17 33,43 56,30" fill="#fff"/></svg></div></div></a><div class="video-caption"><i>The Big Short</i> (2015), &ldquo;The Firm Investigates Florida&rdquo; (Movieclips) &middot; click to play</div></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">11</div>
+    </section>
+
+<section class="slide l15-chart l21-chart" id="s-bubble">
+      <div class="slide-inner"><h2 class="title">The Housing Bubble!</h2><ul class="bullets chart-lede"><li class="step">After adjusting for inflation, U.S. house prices rose about 70% between 1997 and 2006.</li></ul><div class="data-card l15 step"><svg viewBox="0 0 1080 420" width="1080" height="420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of the U.S. real house price index, the Case-Shiller national home price index divided by the Consumer Price Index and set to 100 in 1997, by year from 1990 to 2006. The index is about 111 in 1990 and about 100 in 1996 and 1997, then rises every year, to about 128 in 2002 and a peak of about 171 in 2006: a rise of about 71 percent after inflation in nine years."><rect x="507.2" y="30" width="519.9" height="350" fill="#ebe7dc"/><line x1="74" y1="380.0" x2="1056" y2="380.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="386.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">80</text><line x1="74" y1="310.0" x2="1056" y2="310.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="316.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">100</text><line x1="74" y1="240.0" x2="1056" y2="240.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="246.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">120</text><line x1="74" y1="170.0" x2="1056" y2="170.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="176.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">140</text><line x1="74" y1="100.0" x2="1056" y2="100.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="106.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">160</text><line x1="74" y1="30.0" x2="1056" y2="30.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="36.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">180</text><line x1="74.0" y1="380" x2="74.0" y2="386" stroke="#5b6560"/><text x="74.0" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1990</text><line x1="189.5" y1="380" x2="189.5" y2="386" stroke="#5b6560"/><text x="189.5" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1992</text><line x1="305.1" y1="380" x2="305.1" y2="386" stroke="#5b6560"/><text x="305.1" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1994</text><line x1="420.6" y1="380" x2="420.6" y2="386" stroke="#5b6560"/><text x="420.6" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1996</text><line x1="536.1" y1="380" x2="536.1" y2="386" stroke="#5b6560"/><text x="536.1" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">1998</text><line x1="651.6" y1="380" x2="651.6" y2="386" stroke="#5b6560"/><text x="651.6" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2000</text><line x1="767.2" y1="380" x2="767.2" y2="386" stroke="#5b6560"/><text x="767.2" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2002</text><line x1="882.7" y1="380" x2="882.7" y2="386" stroke="#5b6560"/><text x="882.7" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2004</text><line x1="998.2" y1="380" x2="998.2" y2="386" stroke="#5b6560"/><text x="998.2" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2006</text><line x1="74" y1="380" x2="1056" y2="380" stroke="#5b6560"/><text x="74" y="20" font-size="19" font-weight="700" fill="#1c2321" font-family="EB Garamond, Georgia, serif">Real house price index (1997 = 100)</text><polyline fill="none" stroke="#002060" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" points="102.9,272.2 160.6,292.8 218.4,301.6 276.2,307.2 333.9,306.8 391.7,310.0 449.5,312.5 507.2,310.0 565.0,296.0 622.8,278.9 680.5,259.2 738.3,238.9 796.1,212.3 853.8,181.2 911.6,135.3 969.4,80.8 1027.1,60.4"/><circle cx="507.2" cy="310.0" r="5.5" fill="#002060" stroke="#fff" stroke-width="1.6"/><text x="507.2" y="338.0" font-size="19" font-weight="700" fill="#002060" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">1997: 100</text><circle cx="1027.1" cy="60.4" r="5.5" fill="#b34a12" stroke="#fff" stroke-width="1.6"/><text x="1027.1" y="46.4" font-size="19" font-weight="700" fill="#b34a12" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">2006: 171</text><text x="536.1" y="128.0" font-size="21" font-weight="700" fill="#b34a12" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">+71% in real terms</text></svg><div class="src step">Sources: S&amp;P CoreLogic Case-Shiller U.S. National Home Price Index (CSUSHPINSA) divided by the Consumer Price Index (CPIAUCSL), annual averages, 1997 = 100, via FRED. Shaded area is 1997&ndash;2006.</div></div></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">12</div>
+    </section>
+
+<section class="slide l15-chart l21-chart" id="s-gr">
+      <div class="slide-inner"><h2 class="title">The Great Recession (The Global Financial Crisis)</h2><div class="data-card l15"><svg viewBox="0 0 1080 420" width="1080" height="420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of U.S. real GDP growth and the unemployment rate by quarter from 2000 to 2012, with the December 2007 to June 2009 recession shaded. Unemployment rises from 4.0 percent in 2000 to 6.1 percent in 2003, falls to 4.4 percent in 2007, then climbs steeply to a peak of 9.9 percent at the end of 2009 and falls slowly to 7.8 percent by the end of 2012. Real GDP growth, as percent change from a year earlier, is about 2 to 4 percent through most of 2000 to 2007, falls below zero in 2008, hits a low of minus 4.0 percent in the second quarter of 2009, and recovers to between 1 and 3 percent in 2010 to 2012."><rect x="672.3" y="16" width="119.4" height="364" fill="#ebe7dc"/><line x1="74" y1="380.0" x2="1056" y2="380.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="386.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">−6%</text><line x1="74" y1="319.3" x2="1056" y2="319.3" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="325.3" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">−3%</text><line x1="74" y1="258.7" x2="1056" y2="258.7" stroke="#9aa29c" stroke-width="2"/><text x="64" y="264.7" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">0%</text><line x1="74" y1="198.0" x2="1056" y2="198.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="204.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">3%</text><line x1="74" y1="137.3" x2="1056" y2="137.3" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="143.3" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">6%</text><line x1="74" y1="76.7" x2="1056" y2="76.7" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="82.7" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">9%</text><line x1="74" y1="16.0" x2="1056" y2="16.0" stroke="#e2ddd0" stroke-width="1"/><text x="64" y="22.0" font-size="19" text-anchor="end" fill="#5b6560" font-family="EB Garamond, Georgia, serif">12%</text><line x1="74.0" y1="380" x2="74.0" y2="386" stroke="#5b6560"/><text x="74.0" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2000</text><line x1="225.1" y1="380" x2="225.1" y2="386" stroke="#5b6560"/><text x="225.1" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2002</text><line x1="376.2" y1="380" x2="376.2" y2="386" stroke="#5b6560"/><text x="376.2" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2004</text><line x1="527.2" y1="380" x2="527.2" y2="386" stroke="#5b6560"/><text x="527.2" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2006</text><line x1="678.3" y1="380" x2="678.3" y2="386" stroke="#5b6560"/><text x="678.3" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2008</text><line x1="829.4" y1="380" x2="829.4" y2="386" stroke="#5b6560"/><text x="829.4" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2010</text><line x1="980.5" y1="380" x2="980.5" y2="386" stroke="#5b6560"/><text x="980.5" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2012</text><line x1="980.5" y1="380" x2="980.5" y2="386" stroke="#5b6560"/><text x="980.5" y="408" font-size="19" text-anchor="middle" fill="#5b6560" font-family="EB Garamond, Georgia, serif">2012</text><line x1="74" y1="380" x2="1056" y2="380" stroke="#5b6560"/><polyline fill="none" stroke="#d9642c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" points="83.4,177.8 102.3,179.8 121.2,177.8 140.1,179.8 159.0,173.7 177.9,169.7 196.8,161.6 215.6,147.4 234.5,143.4 253.4,141.4 272.3,143.4 291.2,139.4 310.1,139.4 328.9,135.3 347.8,135.3 366.7,141.4 385.6,143.4 404.5,145.4 423.4,149.5 442.2,149.5 461.1,151.5 480.0,155.5 498.9,157.6 517.8,157.6 536.7,163.6 555.6,165.6 574.4,165.6 593.3,169.7 612.2,167.7 631.1,167.7 650.0,163.6 668.9,161.6 687.8,157.6 706.6,151.5 725.5,137.3 744.4,119.1 763.3,90.8 782.2,70.6 801.1,64.5 819.9,58.5 838.8,60.5 857.7,64.5 876.6,66.6 895.5,66.6 914.4,76.7 933.2,74.6 952.1,76.7 971.0,84.8 989.9,90.8 1008.8,92.8 1027.7,96.9 1046.6,100.9"/><polyline fill="none" stroke="#002060" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" points="83.4,173.7 102.3,153.5 121.2,177.8 140.1,200.0 159.0,214.2 177.9,238.4 196.8,248.6 215.6,254.6 234.5,232.4 253.4,232.4 272.3,216.2 291.2,218.2 310.1,224.3 328.9,218.2 347.8,194.0 366.7,171.7 385.6,171.7 404.5,173.7 423.4,187.9 442.2,189.9 461.1,179.8 480.0,185.9 498.9,189.9 517.8,198.0 536.7,194.0 555.6,198.0 574.4,212.2 593.3,206.1 612.2,226.3 631.1,220.2 650.0,210.1 668.9,216.2 687.8,230.4 706.6,230.4 725.5,252.6 744.4,309.2 763.3,323.4 782.2,339.6 801.1,321.4 819.9,256.6 838.8,224.3 857.7,200.0 876.6,191.9 895.5,202.0 914.4,218.2 933.2,224.3 952.1,240.5 971.0,228.3 989.9,206.1 1008.8,210.1 1027.7,206.1 1046.6,226.3"/><circle cx="819.9" cy="58.5" r="5.5" fill="#b34a12" stroke="#fff" stroke-width="1.6"/><text x="819.9" y="44.5" font-size="19" font-weight="700" fill="#b34a12" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">9.9%</text><circle cx="782.2" cy="339.6" r="5.5" fill="#002060" stroke="#fff" stroke-width="1.6"/><text x="794.2" y="345.6" font-size="19" font-weight="700" fill="#002060" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">−4%</text><circle cx="1046.6" cy="100.9" r="5.5" fill="#b34a12" stroke="#fff" stroke-width="1.6"/><text x="1052.6" y="86.9" font-size="19" font-weight="700" fill="#b34a12" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">7.8%</text><text x="149.5" y="74.6" font-size="21" font-weight="700" fill="#b34a12" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Unemployment rate</text><text x="240.2" y="285.0" font-size="21" font-weight="700" fill="#002060" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round" font-family="EB Garamond, Georgia, serif">Real GDP growth</text></svg><div class="src step">Sources: U.S. Bureau of Economic Analysis, Real GDP (GDPC1; percent change from a year earlier), and U.S. Bureau of Labor Statistics, Unemployment Rate (UNRATE; quarterly average), via FRED. Shaded area is the December 2007&ndash;June 2009 U.S. recession (NBER).</div></div></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">13</div>
+    </section>
+
+<section class="slide transition" id="s-sec-rules">
+      <div class="slide-inner"><h2 class="title">Rules vs. Discretion</h2></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">14</div>
+    </section>
+
+<section class="slide" id="s-discretion">
+      <div class="slide-inner"><h2 class="title">Problems with Discretion</h2><ul class="bullets"><li class="step">Ideally, monetary policy adjusts for shocks to AD. <b>But:</b><ul class="bullets nested-lede"><li class="step">It is difficult to tell whether a fall in the growth rate was due to an LRAS shift or an AD shift.</li><li class="step">It is difficult to tell <i>how much</i> AD fell.</li><li class="step">It is difficult to tell just how much the Fed should reduce interest rates or increase the money supply.</li><li class="step">When should it stop?</li></ul></li><li class="step">Also, very often, monetary policy is driven by fiscal policy (the government!).</li></ul></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">15</div>
+    </section>
+
+<section class="slide l15-diag" id="s-fiscal">
+      <div class="slide-inner"><h2 class="title">Monetary Policy and Fiscal Policy</h2><div class="flow-wrap"><svg viewBox="0 0 1120 440" width="1120" height="440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flowchart of how fiscal policy can drive monetary policy. Step 1: the government wants to spend more money but does not have it. Step 2: it borrows by selling bonds. Step 3: this raises the demand for loanable funds, so interest rates rise. Step 4: the government does not want higher interest rates. Step 5: it gets the Fed to buy bonds from banks, which raises the supply of loanable funds and lowers interest rates. Step 6: the money supply grows, which leads to more inflation."><g transform="translate(-0,0)"><rect x="30.0" y="19.0" width="320" height="142" rx="14" fill="#f2bd8c"/><rect x="17.0" y="6.0" width="38" height="38" rx="19" fill="#001744"/><text x="36.0" y="33.0" font-size="23" font-weight="700" fill="#fff" text-anchor="middle" font-family="EB Garamond, Georgia, serif">1</text><text x="190" y="68.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">The government wants</text><text x="190" y="98.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">to spend more money,</text><text x="190" y="128.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">but does not have it</text><g class="step"><line x1="354.0" y1="90.0" x2="372.8" y2="90.0" stroke="#1c2321" stroke-width="4" stroke-linecap="round"/><path d="M384.0,90.0 L368.0,96.7 L368.0,83.3Z" fill="#1c2321"/><rect x="390.0" y="19.0" width="320" height="142" rx="14" fill="#f2bd8c"/><rect x="377.0" y="6.0" width="38" height="38" rx="19" fill="#001744"/><text x="396.0" y="33.0" font-size="23" font-weight="700" fill="#fff" text-anchor="middle" font-family="EB Garamond, Georgia, serif">2</text><text x="550" y="68.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">The government</text><text x="550" y="98.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">borrows</text><text x="550" y="128.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">(sells bonds)</text></g><g class="step"><line x1="714.0" y1="90.0" x2="732.8" y2="90.0" stroke="#1c2321" stroke-width="4" stroke-linecap="round"/><path d="M744.0,90.0 L728.0,96.7 L728.0,83.3Z" fill="#1c2321"/><rect x="750.0" y="19.0" width="320" height="142" rx="14" fill="#cfdfc0"/><rect x="737.0" y="6.0" width="38" height="38" rx="19" fill="#001744"/><text x="756.0" y="33.0" font-size="23" font-weight="700" fill="#fff" text-anchor="middle" font-family="EB Garamond, Georgia, serif">3</text><text x="910" y="68.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">Demand for loanable</text><text x="910" y="98.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">funds rises, so</text><text x="910" y="128.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">interest rates rise</text></g><g class="step"><line x1="910.0" y1="165.0" x2="910.0" y2="231.8" stroke="#1c2321" stroke-width="4" stroke-linecap="round"/><path d="M910.0,243.0 L903.3,227.0 L916.7,227.0Z" fill="#1c2321"/><rect x="750.0" y="249.0" width="320" height="142" rx="14" fill="#f2bd8c"/><rect x="737.0" y="236.0" width="38" height="38" rx="19" fill="#001744"/><text x="756.0" y="263.0" font-size="23" font-weight="700" fill="#fff" text-anchor="middle" font-family="EB Garamond, Georgia, serif">4</text><text x="910" y="298.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">But the government</text><text x="910" y="328.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">does not want</text><text x="910" y="358.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">higher interest rates</text></g><g class="step"><line x1="746.0" y1="320.0" x2="727.2" y2="320.0" stroke="#1c2321" stroke-width="4" stroke-linecap="round"/><path d="M716.0,320.0 L732.0,313.3 L732.0,326.7Z" fill="#1c2321"/><rect x="390.0" y="249.0" width="320" height="142" rx="14" fill="#8da4d6"/><rect x="377.0" y="236.0" width="38" height="38" rx="19" fill="#001744"/><text x="396.0" y="263.0" font-size="23" font-weight="700" fill="#fff" text-anchor="middle" font-family="EB Garamond, Georgia, serif">5</text><text x="550" y="284.7" font-size="24" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">The Fed buys bonds</text><text x="550" y="313.5" font-size="24" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">from banks: supply of</text><text x="550" y="342.3" font-size="24" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">loanable funds rises,</text><text x="550" y="371.1" font-size="24" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">interest rates fall</text></g><g class="step"><line x1="386.0" y1="320.0" x2="367.2" y2="320.0" stroke="#1c2321" stroke-width="4" stroke-linecap="round"/><path d="M356.0,320.0 L372.0,313.3 L372.0,326.7Z" fill="#1c2321"/><rect x="30.0" y="249.0" width="320" height="142" rx="14" fill="#e48a9b"/><rect x="17.0" y="236.0" width="38" height="38" rx="19" fill="#001744"/><text x="36.0" y="263.0" font-size="23" font-weight="700" fill="#fff" text-anchor="middle" font-family="EB Garamond, Georgia, serif">6</text><text x="190" y="298.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">More money supply</text><text x="190" y="328.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">means more</text><text x="190" y="358.2" font-size="25" font-weight="600" fill="#001744" text-anchor="middle" font-family="EB Garamond, Georgia, serif">inflation!</text></g></g></svg></div><div class="callout l21 step">What&rsquo;s good for the government is not what is good for the people!</div></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">16</div>
+    </section>
+
+<section class="slide" id="s-rules">
+      <div class="slide-inner"><h2 class="title">Monetary Policy Rules</h2><ul class="bullets"><li class="step">Some economists therefore recommend a consistent policy: a <b>rule</b>.</li><li class="step">Constant money supply growth rate: <i>g</i><sub><i>M</i></sub> constant.</li><li class="step">Constant inflation rate: <i>g</i><sub><i>P</i></sub> constant (<b>inflation targeting</b>).</li><li class="step">Constant nominal GDP growth rate: <i>g</i><sub><i>PY</i></sub> constant.</li></ul></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">17</div>
+    </section>
+
+<section class="slide" id="s-video2">
+      <div class="slide-inner"><h2 class="title">What Happened at the End of the Great Recession?</h2><a class="video-link" id="s-video2-v" href="https://www.youtube.com/watch?v=KQGiEbj_GR0" target="_blank" rel="noopener" aria-label="Play video on YouTube: The Big Short (2015), American Taxpayers Bailout The Banks scene"><div class="video-wrap"><img src="https://i.ytimg.com/vi/KQGiEbj_GR0/hqdefault.jpg" alt="Still from The Big Short (2015), the scene in which American taxpayers bail out the banks, with Steve Carell and Jeremy Strong"><div class="play-overlay"><svg width="84" height="60" viewBox="0 0 84 60" aria-hidden="true"><rect width="84" height="60" rx="14" fill="rgba(0,23,68,.86)"/><polygon points="33,17 33,43 56,30" fill="#fff"/></svg></div></div></a><div class="video-caption"><i>The Big Short</i> (2015), &ldquo;American Taxpayers Bailout The Banks&rdquo; &middot; click to play</div></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">18</div>
+    </section>
+
+<section class="slide" id="s-takeaways">
+      <div class="slide-inner"><h2 class="title">Takeaways</h2><ul class="bullets"><li class="step">When the Fed overstimulates the economy, the result can be costly inflation or an asset bubble.</li><li class="step">What&rsquo;s good for the government is not necessarily what&rsquo;s good for the people!</li><li class="step">Why does it still happen? <b>Next class!</b></li></ul></div>
+      <div class="footer-tag">ECON 104</div>
+      <div class="slide-num">19</div>
+    </section>
+
+</div>
+</div>
+
+<div id="progress"></div>
+<button id="prevBtn" class="navbtn" aria-label="Previous slide">&#8249;</button>
+<button id="nextBtn" class="navbtn" aria-label="Next slide">&#8250;</button>
+<button id="fsBtn" aria-label="Toggle fullscreen">&#9974;</button>
+<div id="dots"></div>
+<div class="navhint">&#8592; &#8594; or click to navigate</div>
+
+<script>
+// ---------- STAGE SCALING (keeps 16:9 always, no overflow) ----------
+const stage = document.getElementById('stage');
+function fitStage(){
+  const availW = window.innerWidth - 24;
+  const availH = window.innerHeight - 24;
+  const scale = Math.min(availW/1280, availH/720);
+  // CSS zoom (not transform) so embedded OWID charts render crisply at the projected size
+  stage.style.zoom = scale;
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+// ---------- SLIDE NAV ----------
+const slides = Array.from(document.querySelectorAll('.slide'));
+const dotsWrap = document.getElementById('dots');
+slides.forEach((s,i)=>{
+  const b = document.createElement('button');
+  b.title = s.id;
+  b.addEventListener('click', ()=> goTo(i));
+  dotsWrap.appendChild(b);
+});
+const dots = Array.from(dotsWrap.children);
+let current = 0;
+let revealIndex = 0;
+
+function resetSteps(slide){
+  revealIndex = 0;
+  slide.querySelectorAll('.step').forEach(el=> el.classList.remove('shown'));
+}
+
+function advance(){
+  const steps = slides[current].querySelectorAll('.step');
+  if(revealIndex < steps.length){
+    steps[revealIndex].classList.add('shown');
+    revealIndex++;
+  } else {
+    goTo(current+1);
+  }
+}
+
+function fitSlideContent(slide){
+  const inner = slide.querySelector('.slide-inner');
+  if(!inner) return;
+  inner.style.transform = 'scale(1)';
+  const cs = getComputedStyle(slide);
+  const avail = 720 - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const needed = inner.scrollHeight;
+  if(needed > avail){
+    inner.style.transform = `scale(${(avail/needed).toFixed(4)})`;
+  }
+}
+
+function goTo(i){
+  current = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,idx)=> s.classList.toggle('active', idx===current));
+  dots.forEach((d,idx)=> d.classList.toggle('active', idx===current));
+  document.getElementById('progress').style.width = (current/(slides.length-1)*100) + '%';
+  resetSteps(slides[current]);
+  requestAnimationFrame(()=> fitSlideContent(slides[current]));
+}
+
+document.getElementById('prevBtn').addEventListener('click', ()=> goTo(current-1));
+document.getElementById('nextBtn').addEventListener('click', ()=> advance());
+
+// ---------- FULLSCREEN ----------
+const fsBtn = document.getElementById('fsBtn');
+fsBtn.addEventListener('click', ()=>{
+  if(typeof document.documentElement.requestFullscreen === 'function'){
+    if(!document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(()=>{});
+    } else {
+      document.exitFullscreen();
+    }
+  }
+});
+document.addEventListener('fullscreenchange', ()=>{
+  fsBtn.innerHTML = document.fullscreenElement ? '&#10064;' : '&#9974;';
+});
+
+document.addEventListener('keydown', (e)=>{
+  const fwd = ['ArrowRight','ArrowDown','PageDown',' '];
+  const back = ['ArrowLeft','ArrowUp','PageUp','Backspace'];
+  const tag = (e.target && e.target.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if(fwd.includes(e.key)){ e.preventDefault(); advance(); }
+  else if(back.includes(e.key)){ e.preventDefault(); goTo(current-1); }
+});
+
+goTo(0);
+// re-check fit once web fonts finish loading (sizes can shift slightly)
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>{ slides.forEach(fitSlideContent); });
+}
+window.addEventListener('resize', ()=> fitSlideContent(slides[current]));
+</script>
+
+</body>
+</html>

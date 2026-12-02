@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My 2026 Music Wrapped</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0a10;color:#fff;font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden}
+#deck{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:var(--bg);color:var(--fg)}
+.in{position:relative;z-index:1;min-height:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;padding:58px 28px 74px;gap:16px}
+h1,h2,.big{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;line-height:.98;letter-spacing:-.025em;overflow-wrap:anywhere}
+h1{font-size:clamp(48px,15vw,76px)} h2{font-size:clamp(30px,9vw,42px)}
+.big{font-size:clamp(70px,23vw,112px);color:var(--ac);font-variant-numeric:tabular-nums}
+p{font-size:17px;line-height:1.45} .k{font-size:15px;font-weight:700} .sm{font-size:12.5px;opacity:.75}
+b.h{color:var(--ac)}
+ol{list-style:none;display:flex;flex-direction:column;gap:11px}
+li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px}
+li i{font:800 28px 'Bricolage Grotesque',sans-serif;font-style:normal;color:var(--ac)}
+li strong{display:block;font-size:17px;line-height:1.25} li span{font-size:13px;opacity:.78} li em{font-style:normal;font-size:13px;font-weight:700;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.t{border:2px solid currentColor;border-radius:16px;padding:12px 14px}
+.t b{display:block;font:800 32px 'Bricolage Grotesque',sans-serif;line-height:1.05} .t span{font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px}
+.bars div{flex:1;background:currentColor;opacity:.35;border-radius:4px 4px 0 0;min-height:2px}
+.bars div.hi{background:var(--ac);opacity:1}
+.ax{display:flex;gap:3px;margin-top:-10px;font-size:11px} .ax span{flex:1;text-align:var(--al,center);white-space:nowrap;min-width:0}
+.mrow{display:grid;grid-template-columns:36px 1fr auto;gap:8px;font-size:14px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.mrow b{color:var(--ac)}
+.shape{position:absolute;pointer-events:none;z-index:0}
+.rings{width:420px;height:420px;border-radius:50%;background:repeating-radial-gradient(circle,var(--ac) 0 11px,transparent 11px 28px);opacity:.32}
+.blob{width:300px;height:300px;background:var(--ac);opacity:.2;border-radius:42% 58% 65% 35%/45% 40% 60% 55%}
+.stripes{width:520px;height:150px;background:repeating-linear-gradient(115deg,var(--ac) 0 18px,transparent 18px 42px);opacity:.26}
+.tr{top:-170px;right:-190px}.bl{bottom:-210px;left:-190px}.br{bottom:-70px;right:-130px;transform:rotate(-9deg)}
+.on .rings,.on .blob{animation:spin 24s linear infinite}
+.on .in>*{animation:up .6s cubic-bezier(.2,.8,.2,1) backwards}
+.on .in>*:nth-child(2){animation-delay:.12s}.on .in>*:nth-child(3){animation-delay:.26s}.on .in>*:nth-child(4){animation-delay:.4s}.on .in>*:nth-child(n+5){animation-delay:.54s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes spin{to{rotate:360deg}}
+@media (max-height:700px){.in{padding-top:34px;gap:11px}.bars{height:104px}p{font-size:15px}.sm{font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#prog{position:absolute;z-index:3;top:10px;left:12px;right:12px;display:flex;gap:3px;mix-blend-mode:difference}
+#prog div{flex:1;height:3px;background:#ffffff55;border-radius:2px;overflow:hidden}
+#prog div u{display:block;height:100%;width:0;background:#fff}
+nav{position:absolute;z-index:3;bottom:14px;left:16px;right:16px;display:flex;justify-content:space-between}
+button{font:700 14px 'DM Sans',sans-serif;border:0;border-radius:99px;padding:10px 18px;background:#000c;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.card .in{justify-content:safe center;gap:12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols div{min-width:0;font-size:13.5px;line-height:1.35} .cols h3{font-size:13px;color:var(--ac);margin-bottom:6px}
+.cols p{font-size:13.5px;margin-bottom:5px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="prog"></div>
+  <main id="deck"></main>
+  <nav><button id="prev">Back</button><button id="auto">Autoplay</button><button id="next">Next</button></nav>
+</div>
+<script>
+const S={"range": ["8 Jan", "2 Dec 2026"], "plays": 5427, "raw": 6010, "skipped": 583, "minutes": 19616, "songs": 3024, "artists": 1090, "days": 276, "topSongs": [{"s": "Hey Jude", "a": "The Beatles", "n": 26}, {"s": "A Head Full of Dreams", "a": "Coldplay", "n": 24}, {"s": "Choo Lo", "a": "The Local Train", "n": 23}, {"s": "I Knew It, I Knew You", "a": "Taylor Swift", "n": 20}, {"s": "Teri Ay", "a": "Umer Farooq", "n": 20}, {"s": "La La Land", "a": "Taba Chake", "n": 19}, {"s": "Piano Man", "a": "Billy Joel", "n": 18}, {"s": "Let It Be", "a": "The Beatles", "n": 17}, {"s": "Vienna", "a": "Billy Joel", "n": 17}, {"s": "Aaoge Tum Kabhi", "a": "The Local Train", "n": 16}], "topArtists": [{"a": "Coldplay", "n": 263, "min": 1051, "top": "A Head Full of Dreams", "uniq": 100}, {"a": "The Beatles", "n": 223, "min": 689, "top": "Hey Jude", "uniq": 89}, {"a": "Billy Joel", "n": 211, "min": 806, "top": "Piano Man", "uniq": 78}, {"a": "Oasis", "n": 182, "min": 776, "top": "Some Might Say", "uniq": 76}, {"a": "The Local Train", "n": 180, "min": 757, "top": "Choo Lo", "uniq": 17}, {"a": "Joni Mitchell", "n": 132, "min": 451, "top": "Both Sides Now", "uniq": 100}, {"a": "Djo", "n": 122, "min": 408, "top": "End of Beginning", "uniq": 26}, {"a": "Adele", "n": 117, "min": 490, "top": "Rolling in the Deep", "uniq": 42}, {"a": "Pritam", "n": 102, "min": 439, "top": "Subhanallah", "uniq": 38}, {"a": "The 1975", "n": 98, "min": 379, "top": "The 1975", "uniq": 32}], "topSongInfo": {"first": "19 Feb", "days": 25, "peakDay": "21 Apr", "peakN": 2, "peakMonth": 5, "months": [0, 2, 2, 4, 5, 2, 0, 3, 2, 4, 0, 2]}, "topArtistMonths": [23, 67, 53, 41, 25, 7, 6, 7, 6, 17, 9, 2], "months": [{"m": 1, "plays": 252, "min": 921, "artist": "Djo", "an": 28, "song": {"s": "Hey There Delilah", "a": "Plain White T's", "n": 4}}, {"m": 2, "plays": 440, "min": 1630, "artist": "Coldplay", "an": 67, "song": {"s": "Lord of the Rings | ⛈️ The Shire, Peaceful Music & Ambience During Midnight Thunderstorm", "a": "Ambient Worlds", "n": 7}}, {"m": 3, "plays": 549, "min": 2033, "artist": "Djo", "an": 65, "song": {"s": "Carry The Name", "a": "Djo", "n": 5}}, {"m": 4, "plays": 710, "min": 2615, "artist": "Coldplay", "an": 41, "song": {"s": "La La Land", "a": "Taba Chake", "n": 7}}, {"m": 5, "plays": 487, "min": 1744, "artist": "The Beatles", "an": 67, "song": {"s": "Hey Jude", "a": "The Beatles", "n": 5}}, {"m": 6, "plays": 317, "min": 1102, "artist": "The Beatles", "an": 33, "song": {"s": "Sunflower (Spider-Man: Into the Spider-Verse)", "a": "Post Malone", "n": 4}}, {"m": 7, "plays": 141, "min": 529, "artist": "Oasis", "an": 35, "song": {"s": "Bring It On Down (Sawmills Outtake)", "a": "Oasis", "n": 2}}, {"m": 8, "plays": 488, "min": 1816, "artist": "The Local Train", "an": 54, "song": {"s": "Manzil", "a": "The Local Train", "n": 7}}, {"m": 9, "plays": 475, "min": 1686, "artist": "Joni Mitchell", "an": 103, "song": {"s": "A Case of You", "a": "Joni Mitchell", "n": 3}}, {"m": 10, "plays": 776, "min": 2800, "artist": "Gregory Alan Isakov", "an": 50, "song": {"s": "I Knew It, I Knew You", "a": "Taylor Swift", "n": 8}}, {"m": 11, "plays": 778, "min": 2691, "artist": "Kelly Clarkson", "an": 80, "song": {"s": "I Knew It, I Knew You", "a": "Taylor Swift", "n": 7}}, {"m": 12, "plays": 14, "min": 49, "artist": "Taylor Swift", "an": 4, "song": {"s": "A Head Full of Dreams", "a": "Coldplay", "n": 2}}], "hours": [62, 58, 29, 44, 22, 47, 91, 300, 387, 414, 332, 308, 246, 262, 402, 366, 369, 485, 385, 268, 276, 134, 62, 78], "weekdays": [634, 588, 742, 826, 952, 980, 705], "bigDay": {"date": "Thursday, 19 March", "min": 359, "plays": 94, "artist": {"a": "The 1975", "n": 11, "min": 43, "top": "About You", "uniq": 11}, "first": "Raabta (Kehte Hain Khuda Ne)"}, "streak": {"n": 39, "start": "27 Jan", "end": "6 Mar"}, "onRepeat": [{"date": "8 Jan", "s": "Liggi", "a": "Ritviz", "n": 2}, {"date": "4 Mar", "s": "Potion", "a": "Djo", "n": 2}, {"date": "28 Feb", "s": "Shor-Gul", "a": "Swanand Kirkire", "n": 2}], "newArtists": 496, "newTop": [{"a": "RAYE", "n": 63, "first": "4 May", "song": "Beware.. The South London Lover Boy."}, {"a": "Ella Langley", "n": 23, "first": "1 Oct", "song": "Choosin' Texas"}, {"a": "Banjaare", "n": 22, "first": "3 Apr", "song": "Bairan"}, {"a": "Luke Combs", "n": 12, "first": "1 Oct", "song": "Ain't No Love In Oklahoma (From Twisters: The Album)"}, {"a": "Rahgir", "n": 12, "first": "23 Nov", "song": "Kachha Ghada"}], "newShare": 16, "mostSkipped": [{"s": "A Head Full of Dreams", "a": "Coldplay", "n": 7}, {"s": "Yellow", "a": "Coldplay", "n": 5}, {"s": "Ob-La-Di, Ob-La-Da", "a": "The Beatles", "n": 4}], "prev": {"plays": 7101, "minutes": 27628, "top": [{"a": "Coldplay", "n": 260, "min": 1076, "top": "ALL MY LOVE", "uniq": 63}, {"a": "The 1975", "n": 241, "min": 973, "top": "The 1975", "uniq": 32}, {"a": "The Local Train", "n": 234, "min": 995, "top": "Aaoge Tum Kabhi", "uniq": 18}, {"a": "Adele", "n": 221, "min": 914, "top": "Make You Feel My Love", "uniq": 47}, {"a": "Pritam", "n": 201, "min": 922, "top": "Abhi Kuch Dino Se", "uniq": 55}], "song": {"s": "ALL MY LOVE", "a": "Coldplay", "n": 42}}, "top10share": 30, "typ": 232.0, "knownLenShare": 0.59, "unknownArtist": 22, "opener": {"pct": 45, "all": 12}, "age": {"start": 2014, "end": 2018, "age": 28, "plays": 285, "altStart": 2011, "altAge": 31, "oldStart": 1968, "oldAge": 74, "oldPlays": 146, "decades": [4, 107, 151, 31, 122, 167, 415, 266], "coverage": 23, "songs": 177}};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short=s=>esc(String(s).split(' | ')[0].replace(/\s*\(From [^)]*\)/i,''));
+const n=v=>v.toLocaleString('en-US');
+const shortSong=s=>/Lord of the Rings.*Shire/i.test(s)?'The Shire (ambience)':short(s);
+const list=(a,f)=>'<ol>'+a.map((x,i)=>`<li><i>${i+1}</i><div>${f(x)}</div><em>${x.n} plays</em></li>`).join('')+'</ol>';
+const bars=(v,labels,hi,label)=>`<div><div class="bars" role="img" aria-label="${label}">${v.map((x,i)=>`<div class="${i===hi?'hi':''}" style="height:${100*x/Math.max(...v)}%" title="${x} plays"></div>`).join('')}</div></div><div class="ax" style="margin-top:-12px">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`;
+const argmax=a=>a.indexOf(Math.max(...a));
+const ts=S.topSongs[0], ta=S.topArtists[0], ti=S.topSongInfo;
+const hr=argmax(S.hours), wd=argmax(S.weekdays);
+const h12=h=>(h%12||12)+(h<12?' AM':' PM');
+const drop=Math.round(100*(1-S.minutes/S.prev.minutes));
+const slides=[
+['#2a0f5e','#fff','#c8ff3d','rings tr|stripes br',`<p class="k">YouTube Music · ${S.range[0]} to ${S.range[1]}</p><h1>Your 2026,<br><b class="h">played back.</b></h1><p>${n(S.plays)} plays. A few clear favorites. A lot of wandering. Tap Next to begin.</p>`],
+['#ff5a36','#170600','#fff1c9','blob tr|rings bl',`<h2>You spent about</h2><div class="big">${n(S.minutes)}</div><h2>minutes listening</h2><p>That's roughly ${Math.round(S.minutes/60)} hours, or ${(S.minutes/1440).toFixed(1)} days nonstop.</p><p class="sm">Estimated from the time between plays. Takeout doesn't record how long you listened.</p>`],
+['#c8ff3d','#13210a','#4b1fd1','stripes br|blob tr',`<h2>And you did <b class="h">not</b> stick to one thing.</h2><div class="tiles"><div class="t"><b>${n(S.songs)}</b><span>different songs</span></div><div class="t"><b>${n(S.artists)}</b><span>different artists</span></div><div class="t"><b>${S.days}</b><span>days with music</span></div><div class="t"><b>${n(S.skipped)}</b><span>quick skips (under 30 sec)</span></div></div>`],
+['#101a6b','#fff','#ff9ad5','rings tr|rings bl',`<p class="k">Your top song</p><h1>${esc(ts.s)}</h1><h2 style="color:var(--ac)">${esc(ts.a)}</h2><p><b>${ts.n} plays</b> across ${ti.days} different days, first on ${ti.first}.</p>${bars(ti.months.slice(0,12),M.map(m=>m[0]),argmax(ti.months),'Plays of your top song by month')}`],
+['#ffd23f','#241a00','#b3123f','stripes br',`<h2>Your top songs</h2>${list(S.topSongs.slice(0,5),x=>`<strong>${short(x.s)}</strong><span>${esc(x.a)}</span>`)}<p class="sm">Next five: ${S.topSongs.slice(5).map(x=>short(x.s)).join(', ')}.</p>`],
+['#003d33','#eafff8','#3df5b0','blob tr|blob bl',`<p class="k">Your top artist</p><h1>${esc(ta.a)}</h1><div class="tiles"><div class="t"><b>${ta.n}</b><span>plays</span></div><div class="t"><b>${n(ta.min)}</b><span>minutes, estimated</span></div><div class="t"><b>${ta.uniq}</b><span>different songs</span></div><div class="t"><b>${M[argmax(S.topArtistMonths)]}</b><span>your peak month with them</span></div></div><p>Most played: <b class="h">${esc(ta.top)}</b></p>`],
+['#f4b6ff','#2b0833','#5b0fa8','rings tr',`<h2>Your top artists</h2>${list(S.topArtists.slice(0,5),x=>`<strong>${esc(x.a)}</strong><span>${short(x.top)}</span>`)}<p class="sm">6 to 10: ${S.topArtists.slice(5).map(x=>esc(x.a)).join(', ')}. Counted by the main credited artist.</p>`],
+['#14121c','#f4f1ff','#ffb020','stripes br',`<h2>Your year had eras</h2><div>${S.months.map(m=>`<div class="mrow"><b>${M[m.m-1]}</b><span>${esc(m.artist)}</span><span>${m.an} plays</span></div>`).join('')}</div><p class="sm">Top artist each month. December covers only the 1st and 2nd.</p>`],
+['#0057ff','#fff','#ffe14d','blob bl|rings tr',`<h2><b class="h">${FULL[argmax(S.months.map(m=>m.plays))]}</b> was your loudest month</h2>${bars(S.months.map(m=>m.plays),M.map(m=>m[0]),argmax(S.months.map(m=>m.plays)),'Plays by month')}<p>${n(Math.max(...S.months.map(m=>m.plays)))} plays. Your quietest full month was ${FULL[S.months.slice(0,11).reduce((b,m,i,a)=>m.plays<a[b].plays?i:b,0)]}.</p>`],
+['#ffede0','#2a1206','#e8461e','rings bl|blob tr',`<h2>Your prime time is <b class="h" style="white-space:nowrap">${h12(hr)}</b></h2>${bars(S.hours,['12a','6a','12p','6p'],hr,'Plays by hour of day').replace('class="ax" style="','class="ax" style="--al:left;')}<p>There's a second wave around ${h12(argmax(S.hours.slice(0,12)))}. ${['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'][wd]} are your biggest day of the week.</p><p class="sm">Times shown in US Eastern.</p>`],
+['#5a0020','#fff0f3','#ff6b8b','stripes br|rings tr',`<p class="k">Your biggest day</p><h1>${S.bigDay.date}</h1><div class="big">${S.bigDay.min}</div><p>estimated minutes and ${S.bigDay.plays} plays. It opened with <b class="h">${short(S.bigDay.first)}</b>, and ${esc(S.bigDay.artist.a)} led the day.</p>`],
+['#17e0c2','#032420','#063d9e','blob tr|stripes br',`<p class="k">Longest streak</p><div class="big">${S.streak.n}</div><h2>days in a row</h2><p>From ${S.streak.start} to ${S.streak.end}, not a single day without music.</p><p>Yet you never played one song more than <b class="h">${S.onRepeat[0].n===2?'twice':S.onRepeat[0].n+' times'}</b> in a day. No looping for you.</p>`],
+['#1d1038','#fff','#7df9ff','rings tr|blob bl',`<h2>You met <b class="h">${S.newArtists} new artists</b></h2><p>The ones who stuck:</p>${list(S.newTop,x=>`<strong>${esc(x.a)}</strong><span>since ${x.first} · ${short(x.song)}</span>`)}<p class="sm">"New" means not in your YouTube Music history before 2026.</p>`],
+['#ff8fb1','#2e0412','#7a0030','stripes br',`<h2>The love-hate award goes to</h2><h1>${short(S.mostSkipped[0].s)}</h1><p>Your most skipped song (${S.mostSkipped[0].n} times)${S.topSongs[1].s===S.mostSkipped[0].s?`, and also your <b class="h">#2 most played</b>`:''}.</p><p>It also opens a lot of your sessions: ${S.opener.pct}% of the times it came on, versus ${S.opener.all}% for a typical track.</p><p>Also skipped often: ${S.mostSkipped.slice(1).map(x=>short(x.s)).join(' and ')}.</p>`],
+['#e9e5da','#17150f','#0a6b4f','blob tr',`<h2>2026 vs. 2025</h2><div class="tiles"><div class="t"><b>${n(S.minutes)}</b><span>minutes in 2026</span></div><div class="t"><b>${n(S.prev.minutes)}</b><span>minutes in 2025</span></div></div><p>You listened <b class="h">${Math.abs(drop)}% ${drop>0?'less':'more'}</b> than in the same stretch of last year.</p><p>${esc(ta.a)} was your #1 artist both years${S.prev.top[0].a===ta.a?'.':' — not quite.'} Last year's top song was ${short(S.prev.song.s)}.</p><p class="sm">Both years counted from 1 Jan to 2 Dec.</p>`],
+['#3a1a00','#fff4e6','#ffa23a','rings tr|rings bl',`<p class="k">Your listening personality</p><h1>The<br><b class="h">Wanderer</b></h1><p>${n(S.songs)} songs in ${n(S.plays)} plays: under two spins each. Your top 10 artists make up only ${S.top10share}% of your listening.</p><p>You have your anchors, then you go exploring.</p>`],
+['#120b2e','#fff','#c8ff3d','stripes br|rings tr',`<h2>My 2026 Wrapped</h2><div class="cols"><div><h3>Top artists</h3>${S.topArtists.slice(0,5).map((x,i)=>`<p>${i+1}. ${esc(x.a)}</p>`).join('')}</div><div><h3>Top songs</h3>${S.topSongs.slice(0,5).map((x,i)=>`<p>${i+1}. ${shortSong(x.s)}</p>`).join('')}</div></div><div class="tiles"><div class="t"><b>${n(S.minutes)}</b><span>minutes (est.)</span></div><div class="t"><b>${n(S.artists)}</b><span>artists</span></div></div><p>Listening age <b class="h">${S.age.age}</b> · Place: <b class="h">a rainy hillside café</b></p><p class="sm">YouTube Music · screenshot this card to share it.</p>`,'card']
+];
+
+const A=S.age;
+const scene=`<svg viewBox="0 0 320 230" role="img" aria-label="Illustration of a lit café on a rainy hillside at dusk" style="width:100%;flex:none;border-radius:18px;display:block">
+<rect width="320" height="230" fill="#3b3a6e"/><circle cx="250" cy="62" r="26" fill="#ffb27a"/>
+<path d="M0 130 Q70 60 150 118 T320 96 V230 H0Z" fill="#27465a"/><path d="M0 170 Q90 112 190 164 T320 150 V230 H0Z" fill="#173532"/>
+<path d="M62 124 L128 84 L194 124Z" fill="#b6493b"/><rect x="74" y="123" width="108" height="73" fill="#5a2f2a"/>
+<rect x="86" y="137" width="54" height="38" rx="3" fill="#ffd27a"/><path d="M113 137v38M86 156h54" stroke="#5a2f2a" stroke-width="3"/><rect x="150" y="142" width="22" height="54" rx="3" fill="#ffb45a"/>
+<rect x="206" y="178" width="46" height="5" fill="#e9d8b4"/><path d="M229 183v22" stroke="#e9d8b4" stroke-width="4"/><path d="M218 164h18v8q-9 9-18 0z" fill="#fff"/><path d="M223 160q-6-8 0-15M231 160q-6-8 0-15" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+<g stroke="#cfe4ff" stroke-width="1.5" opacity=".45">${Array.from({length:70},(_,i)=>{const x=(i*47)%330,y=(i*73)%215;return `<path d="M${x} ${y}l-4 12"/>`}).join('')}</g></svg>`;
+slides.splice(slides.length-1,0,
+['#0f2b4a','#f2f7ff','#ffcf5c','rings tr|blob bl',`<p class="k">Your listening age</p><div class="big">${A.age}</div><p>Your busiest five-year stretch of music was <b class="h">${A.start} to ${A.end}</b>, as if you were about 18 in ${A.start+2}.</p>${bars(A.decades,['50s','60s','70s','80s','90s','00s','10s','20s'],argmax(A.decades),'Dated plays by release decade')}<p>Judge you only on ${A.oldStart} to ${A.oldStart+4} and you'd be <b class="h">${A.oldAge}</b>.</p><p class="sm">My estimate, not Spotify's method: no comparison with people your age. Release years are from my own knowledge for ${A.songs} of your most-played songs (${A.coverage}% of plays).</p>`],
+['#171a33','#fff4e2','#ffcf5c','stripes br',`<p class="k">Your listening place</p><h2>A rainy hillside café, <b class="h">around 5 PM</b></h2>${scene}<p>Hindi indie on the speaker, someone at the piano doing Billy Joel, a Beatles record waiting, and thunderstorm ambience when it gets quiet.</p><p class="sm">Songs for the room: Choo Lo, Vienna, Blackbird, Autumn in The Shire. An invented place, based on your favorites and peak hour.</p>`]);
+const deck=document.getElementById('deck'),prog=document.getElementById('prog');
+deck.innerHTML=slides.map((s,i)=>`<section class="s ${s[5]||''}" style="--bg:${s[0]};--fg:${s[1]};--ac:${s[2]}" aria-label="Slide ${i+1} of ${slides.length}">${s[3].split('|').map(c=>`<div class="shape ${c}"></div>`).join('')}<div class="in">${s[4]}</div></section>`).join('');
+prog.innerHTML=slides.map(()=>'<div><u></u></div>').join('');
+const els=[...deck.children];let cur=0,timer=null,t0=0;
+function mark(i){cur=i;els.forEach((e,j)=>{e.classList.toggle('on',j===i);e.inert=j!==i});[...prog.children].forEach((d,j)=>d.firstChild.style.width=j<=i?'100%':'0');t0=Date.now()}
+function go(i){i=Math.max(0,Math.min(els.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:'smooth'})}
+deck.addEventListener('scroll',()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},{passive:true});
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur===els.length-1?0:cur+1);
+const auto=document.getElementById('auto');
+function stop(){clearInterval(timer);timer=null;auto.textContent='Autoplay'}
+auto.onclick=()=>{if(timer)return stop();auto.textContent='Pause';t0=Date.now();timer=setInterval(()=>{if(Date.now()-t0>7000){if(cur===els.length-1)stop();else{t0=Date.now();go(cur+1)}}},200)};
+deck.addEventListener('click',e=>go(cur+(e.clientX-deck.getBoundingClientRect().left<deck.clientWidth*.3?-1:1)));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+addEventListener('resize',()=>deck.scrollTo({left:cur*deck.clientWidth}));
+mark(0);
+</script>
+</body>
+</html>

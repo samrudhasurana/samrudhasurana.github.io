@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <link rel="icon" type="image/svg+xml" href="images/samosa-cursor.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Samrudha Surana</title>
+    <title>Samrudha Surana | Economics at George Mason University</title>
+    <meta name="description" content="Samrudha Surana studies the political economy of liberalization in India and how people resolve conflicts outside the state. Explore research, teaching and CV.">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="research.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +48,7 @@
         <div class="nav-content">
             <a href="index.html" class="logo">Samrudha Surana</a>
             <ul class="nav-links">
-                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="index.html" class="active" aria-current="page">Home</a></li>
                 <li><a href="research.html">Research</a></li>
                 <li><a href="cv.html">CV</a></li>
                 <li><a href="teaching.html">Teaching</a></li>
@@ -60,15 +61,23 @@
         <section class="hero-section">
             <div class="hero-content">
                 <div class="hero-text">
+                    <p class="hero-field">Economics · George Mason University</p>
                     <h1 class="hero-title">Samrudha Surana</h1>
                     <p class="hero-description">
-                        I'm a PhD student in Economics at George Mason University, 
-                        and a Graduate Fellow with the F. A. Hayek Program in Philosophy, Politics, 
-                        and Economics at the Mercatus Center. I am also a Graduate Lecturer with the Department of Economics this academic year.
+                        I study the political economy of liberalization in India and how people resolve conflicts without relying on the state.
                     </p>
                     <p class="hero-description">
-                        My research interests revolve around the political economy of liberalization in India, and how people can find non-state solutions to deal with conflict.
+                        I’m a PhD student and Graduate Lecturer in Economics at George Mason University.
+                        I’m also a Graduate Fellow with the F. A. Hayek Program in Philosophy, Politics,
+                        and Economics at the Mercatus Center.
                     </p>
+                    <div class="hero-links">
+                        <a href="research.html">Explore research <span aria-hidden="true">→</span></a>
+                        <a href="cv.html">View CV <span aria-hidden="true">→</span></a>
+                    </div>
+                    <button id="conferences-float-btn" class="conferences-float-btn" onclick="openConferencesPanel()" aria-label="Conferences I'll be at — open panel" hidden>
+                        Conferences I'll be at
+                    </button>
                     <p class="hero-description philosophy-text">
                         <span class="philosophy-line">How can we live in a peaceful and prosperous society?</span>
                         <span class="philosophy-line">I want to get to this question, one samosa at a time.</span>
@@ -142,9 +151,7 @@
     </script>
 
     <!-- Conferences Floating Tab -->
-    <button id="conferences-float-btn" class="conferences-float-btn" onclick="openConferencesPanel()" aria-label="Conferences I'll be at — open panel" hidden>
-        Conferences I'll be at
-    </button>
+
 
     <!-- Conferences Side Panel -->
     <div id="conferences-overlay" class="side-panel-overlay" onclick="closeConferencesPanel()"></div>

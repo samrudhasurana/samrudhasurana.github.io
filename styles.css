@@ -442,3 +442,59 @@ body {
         justify-content: center;
     }
 }
+
+/* Homepage introduction */
+.hero-field {
+    font: 600 clamp(.66rem, 1vw, .78rem)/1.5 "Noto Sans", sans-serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--primary-dark);
+    margin-bottom: .65rem;
+}
+
+.hero-title {
+    font-size: clamp(2rem, 4.6vw, 3.9rem);
+    letter-spacing: -.035em;
+}
+
+.hero-title + .hero-description {
+    color: var(--text-dark);
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    line-height: 1.45;
+}
+
+.hero-links a {
+    font-weight: 600;
+    color: var(--primary-dark);
+    border-color: var(--primary-color);
+}
+
+.hero-links a:hover {
+    border-color: currentColor;
+}
+
+.hero-description.philosophy-text {
+    color: var(--text-medium);
+    padding-top: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-section, .image-frame {
+        animation: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-text .hero-links {
+        flex-direction: row;
+    }
+
+    .hero-text .conferences-float-btn {
+        position: static;
+        transform: none;
+        writing-mode: horizontal-tb;
+        margin-top: 1.25rem;
+        padding: .7rem 1rem;
+        border-radius: 4px;
+    }
+}
